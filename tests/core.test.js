@@ -321,6 +321,13 @@ test('Abrechnungs-Vergleich: Mehrarbeit des Abrechnungsmonats, nicht des Vormona
   assert.ok(Math.abs(z.toki - mehr('2026-10', 'auszahlung')) > 1e-6); // Auszahlung Okt = September-Mehrarbeit
 });
 
+test('Abrechnung → tatsächliche Auszahlung: Abschlag des Monats + Restzahlung des Vormonats', () => {
+  const st = { abrechnungen: { '2026-09': { month: '2026-09', netto: 3500, restzahlung: 600 }, '2026-10': { month: '2026-10', netto: 3800, restzahlung: 900 } } };
+  assert.deepStrictEqual(C.abrechnungAuszahlung(st, '2026-10'), { abschlag: 2900, rest: 900, vorRest: 600, summe: 3500 });
+  assert.strictEqual(C.abrechnungAuszahlung(st, '2026-09').summe, null); // August fehlt
+  assert.strictEqual(C.abrechnungAuszahlung({ abrechnungen: { '2026-10': { netto: 3000 } } }, '2026-10'), null);
+});
+
 test('Mehrarbeit nur Zuschläge: Grundvergütung wird nicht ausgezahlt', () => {
   const S = base(); S.lohn.mehrNurZuschlag = true;
   const st = { settings: S, entries: {}, absences: [], kontingent: { '2026-06': 20 }, nach: [] };

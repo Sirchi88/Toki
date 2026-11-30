@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.17', '30.11.2026', ['Gehalt „Auszahlung“: Abrechnungs-Netto = Abschlag des Monats + Restzahlung des Vormonats', '„Nur Zuschläge“ wird zurückgesetzt, wenn eine Abrechnung die Mehrarbeit wieder voll zahlt', '„Lohnt sich Mehrarbeit?“ mit Lern-Korrektur repariert']],
     ['2.16', '30.11.2026', ['Abrechnungs-Kontrolle korrigiert: Mehrarbeit wird mit dem Abrechnungsmonat verglichen (nicht mit dem Vormonat)']],
     ['2.15', '26.11.2026', ['Manuelle Zeit wird nur einmalig als Ende eingetragen – „Gehen um …“ zeigt wieder 7/8/9/10 Std.']],
     ['2.14', '26.11.2026', ['Feierabend: Industriestunden antippen → eigene Zeit vorgeben, Toki rechnet die Gehen-Zeit']],
@@ -441,10 +442,19 @@
     if (!a) return '';
     const v = C.abrechnungVergleich(st, calc, a);
     const cls = S().lohn.zeigen ? '' : 'blur';
-    return `<details class="fold slipcard mt-s" ${ui.slipOpen ? 'open' : ''} data-fold="slipOpen" style="margin-bottom:0;box-shadow:none"><summary><span>💶 Laut Abrechnung: <b class="num ${cls}">${nf(a.netto + (a.kug || 0))} €</b> netto</span>${I.chev}</summary><div class="body ${cls}">
+    const Mn = MON[Number(m.slice(5, 7)) - 1], Pn = MON[Number(C.prevMonth(m).slice(5, 7)) - 1];
+    // Ansicht „Auszahlung“: was wirklich kam = Abschlag (Grundlohn) dieses Monats + Restzahlung (Mehrarbeit) des Vormonats
+    const au = (ui.gmode || 'aktuell') === 'auszahlung' ? C.abrechnungAuszahlung(st, m) : null;
+    const head = au
+      ? au.summe !== null
+        ? `💶 Laut Abrechnungen ausgezahlt: <b class="num ${cls}">${nf(au.summe)} €</b>`
+        : `💶 Abschlag ${Mn}: <b class="num ${cls}">${nf(au.abschlag)} €</b> <span class="xs muted">+ Restzahlung ${Pn} (Abrechnung fehlt)</span>`
+      : `💶 Laut Abrechnung ${Mn}: <b class="num ${cls}">${nf(a.netto + (a.kug || 0))} €</b> netto`;
+    const auTxt = au ? `<p class="small mt-s" style="margin-bottom:0">Ausgezahlt im ${Mn}: Abschlag ${Mn} <b class="num">${nf(au.abschlag)} €</b> (Grundlohn)${au.vorRest !== null ? ` + Restzahlung ${Pn} <b class="num">${nf(au.vorRest)} €</b> (Mehrarbeit/Urlaubsgeld aus ${Pn})` : ''}. Die Restzahlung ${Mn} (${nf(au.rest)} €) kommt im Folgemonat.</p>` : '';
+    return `<details class="fold slipcard mt-s" ${ui.slipOpen ? 'open' : ''} data-fold="slipOpen" style="margin-bottom:0;box-shadow:none"><summary><span>${head}</span>${I.chev}</summary><div class="body ${cls}">${S().lohn.mehrNurZuschlag && a.mehr.base > 0 ? `<div class="notice warn mt-s">⚠ <div>Toki rechnet Mehrarbeit gerade <b>nur mit Zuschlägen</b> – diese Abrechnung zahlt sie aber voll aus. <button class="btn sm mt-s" data-act="nurZaus">Mehrarbeit wieder voll rechnen</button></div></div>` : ''}${auTxt}
       <div class="kpis"><div class="kpi"><div class="k">Brutto</div><div class="v num">${nf(a.brutto, 0)}</div></div><div class="kpi"><div class="k">Steuern</div><div class="v num">${nf(a.steuer, 0)}</div></div><div class="kpi"><div class="k">SV</div><div class="v num">${nf(a.sv, 0)}</div></div></div>
       ${vglTable(v.zeilen)}
-      <p class="xs muted mt-s">Toki = Ansicht „Aktuell“ ${MON[Number(m.slice(5, 7)) - 1]}: Grundlohn + Mehrarbeit/Urlaubsgeld, die im ${MON[Number(m.slice(5, 7)) - 1]} angefallen sind – so steht es auch auf der Abrechnung (ausgezahlt wird die Mehrarbeit im Folgemonat).${a.restzahlung ? ` Restzahlung laut Abrechnung: ${nf(a.restzahlung)} €.` : ''}</p>
+      <p class="xs muted mt-s">Tabelle: Abrechnung ${Mn} ↔ Toki „Aktuell“ ${Mn} (Grundlohn + Mehrarbeit/Urlaubsgeld, die im ${Mn} angefallen sind – so steht es auf der Abrechnung; ausgezahlt wird die Mehrarbeit im Folgemonat).</p>
       <button class="btn ghost sm mt-s" data-act="slipDel" data-m="${m}">Abrechnung entfernen</button></div></details>`;
   }
   /** Ein Knopf für beide Dokumente: erkennt Zeitnachweis oder Entgeltabrechnung selbst */
@@ -462,6 +472,7 @@
     const s = S();
     const opts = [];
     if (v.grundAnders) opts.push(['grund', `Grundgehalt auf <b>${EUR(a.grund)}</b> setzen (bisher ${EUR(Number(s.lohn.grundlohn) || 0)})`]);
+    if (s.lohn.mehrNurZuschlag && a.mehr.base > 0) opts.push(['nurZaus', 'Mehrarbeit wieder <b>voll</b> rechnen (Grundvergütung + Zuschläge) – diese Abrechnung zahlt sie komplett aus']);
     if (v.nurZuschlag && !s.lohn.mehrNurZuschlag) opts.push(['nurZ', 'Mehrarbeit wie hier rechnen: <b>nur Zuschläge</b> auszahlen (nur relevant bei Kurzarbeit, die weniger als 3 Monate vorbei ist)']);
     const korrTxt = Math.abs(v.korr) < 0.5 ? 'Steuer & Sozialversicherung rechnet Toki auf dieses Brutto praktisch genau.' : `Auf dasselbe Brutto zieht Toki <b>${nf(Math.abs(v.korr))} € ${v.korr > 0 ? 'zu viel' : 'zu wenig'}</b> ab – das gleiche ich künftig aus.`;
     sheet(`<h3>Abrechnung ${monthName(a.month)}</h3>
@@ -477,6 +488,7 @@
       const on = (k) => { const c = el.querySelector(`.slipopt[data-k="${k}"]`); return c && c.checked; };
       if (on('grund')) s.lohn.grundlohn = a.grund;
       if (on('nurZ')) s.lohn.mehrNurZuschlag = true;
+      if (on('nurZaus')) s.lohn.mehrNurZuschlag = false;
       const keep = { ...a }; delete keep.lines;
       st.abrechnungen = { ...(st.abrechnungen || {}), [a.month]: { ...keep, korr: v.korr, importiert: Date.now() } };
       if (s.dokumente.lohn) Ablage.put('lohn', a.month, buf).then(render);
@@ -1145,7 +1157,7 @@
     if (korr) { n.net += korr; if (nOhne !== n) nOhne.net += korr; }
     const netMehr = n.net - nOhne.net;
     const n25 = C.netto(laufend + rate * 1.25, einmal, S2, mo, abzug, basis), n50 = C.netto(laufend + rate * 1.5, einmal, S2, mo, abzug, basis);
-    const net25 = n25.net - n.net, net50 = n50.net - n.net;
+    const net25 = n25.net - (n.net - korr), net50 = n50.net - (n.net - korr); // Lern-Korrektur steckt nur in n, nicht in n25/n50
     const grenz = rate ? 1 - net25 / (rate * 1.25) : 0;
     const spitze = n.zveJahr >= 69879;
     let tipp;
@@ -1601,6 +1613,7 @@
     },
     nmonth: (t) => { ui.nmonth = shiftMonth(ui.nmonth, Number(t.dataset.d)); render(); },
     nmode: (t) => { ui.nmode = t.dataset.v; render(); },
+    nurZaus: () => { S().lohn.mehrNurZuschlag = false; save(); render(); toast('✓ Mehrarbeit wird wieder voll gerechnet', 2200, 'ok'); },
     gmode: (t) => { ui.gmode = t.dataset.v; render(); },
     exportPdf: () => { if (!Report.pdf(reportData())) toast('Bitte Pop-ups für Toki erlauben – dann öffnet sich der Bericht zum Speichern als PDF', 4500); },
     exportXlsx: async () => { const d = reportData(); await saveFile(Report.xlsx(d), `Toki-Gehalt-${ui.nmonth}.xlsx`); toast('✓ Excel-Datei erstellt', 2000, 'ok'); },

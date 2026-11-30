@@ -854,6 +854,15 @@ const Core = (() => {
       grundAnders: a.grund > 0 && Math.abs(a.grund - (Number(S.lohn.grundlohn) || 0)) > 0.5,
     };
   };
+  /** Was laut Abrechnungen im Monat m tatsächlich aufs Konto kam (Ansicht „Auszahlung“):
+   *  Abschlag m (Netto der Abrechnung m ohne Restzahlung = Grundlohn-Teil) + Restzahlung der Abrechnung m−1 (Mehrarbeit/Urlaubsgeld aus m−1). */
+  const abrechnungAuszahlung = (st, m) => {
+    const A = st.abrechnungen || {}, a = A[m], p = A[prevMonth(m)];
+    if (!a || !a.restzahlung) return null;
+    const abschlag = a.netto + (a.kug || 0) - a.restzahlung;
+    const vorRest = p && p.restzahlung ? p.restzahlung : null;
+    return { abschlag, rest: a.restzahlung, vorRest, summe: vorRest === null ? null : abschlag + vorRest };
+  };
   /** Lern-Korrektur: Mittel der letzten (bis zu 3) Abweichungen bei den Abzügen */
   const lernKorrektur = (st) => {
     const list = Object.values(st.abrechnungen || {}).filter((a) => Number.isFinite(a.korr)).sort((a, b) => (a.month < b.month ? 1 : -1)).slice(0, 3);
@@ -1081,7 +1090,7 @@ const Core = (() => {
   return {
     toMin, fmtClock, leaveAt, parseStunden, workedRaw, capDay, MAX_DAY, D, iso, addDays, dow, monday, isoWeek, ym, todayIso, range,
     LAENDER, easter, holidays, holidayName, isWorkday, workdaysBetween, defaults, merge, tagessoll, stundenlohn, holOpt,
-    TYPES, specialPause, presence, absenceDays, halfDay, dayNeed, yearCfg, dayTarget, zuschlag, compute, vacation, est, steuerJahr, netto, monthPay, monatsentgelt, sonderGruppe, prevMonth, KASSEN, P, parseZeitnachweis, parseAbrechnung, abrechnungVergleich, lernKorrektur, gehaltJahr, steuerKlaerung, yearStats, importPlan, applyImport, kontenAm, kurzPlan, mavRollover, demoState,
+    TYPES, specialPause, presence, absenceDays, halfDay, dayNeed, yearCfg, dayTarget, zuschlag, compute, vacation, est, steuerJahr, netto, monthPay, monatsentgelt, sonderGruppe, prevMonth, KASSEN, P, parseZeitnachweis, parseAbrechnung, abrechnungVergleich, abrechnungAuszahlung, lernKorrektur, gehaltJahr, steuerKlaerung, yearStats, importPlan, applyImport, kontenAm, kurzPlan, mavRollover, demoState,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
