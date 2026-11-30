@@ -825,10 +825,12 @@ const Core = (() => {
     return r;
   };
 
-  /** Vergleich Abrechnung ↔ Toki (Ansicht „Auszahlung“) und Lern-Korrektur der Abzüge */
+  /** Vergleich Abrechnung ↔ Toki und Lern-Korrektur der Abzüge.
+   *  Die Abrechnung des Monats M enthält Grundlohn M UND Mehrarbeit/Urlaubsgeld, die in M angefallen sind
+   *  (ausgezahlt wird die Mehrarbeit erst in M+1) → Vergleich mit Toki-Ansicht „Aktuell“ von M. */
   const abrechnungVergleich = (st, calc, a) => {
     const S = st.settings, mo = Number(a.month.slice(5, 7));
-    const mp = monthPay(st, calc, a.month, 'auszahlung');
+    const mp = monthPay(st, calc, a.month, 'aktuell');
     const t = netto(mp.laufend, mp.einmal, S, mo, mp.abzug, mp.basis);
     // Toki-Abzüge auf exakt das Brutto der Abrechnung → reine Modell-Abweichung bei Steuer/SV
     const mehrEur = a.mehr.z25 + a.mehr.z50 + a.mehr.base;
@@ -858,7 +860,7 @@ const Core = (() => {
     return list.length ? list.reduce((x, a) => x + a.korr, 0) / list.length : 0;
   };
 
-  /** Jahres-Gehalt: je Monat Abrechnung (falls eingelesen) sonst Toki-Rechnung (Ansicht „Auszahlung“) */
+  /** Jahres-Gehalt: je Monat Abrechnung (falls eingelesen) sonst Toki-Rechnung (Ansicht „Aktuell“ = wie die Abrechnung: Grundlohn + Mehrarbeit desselben Monats) */
   const gehaltJahr = (st, calc, y, today = todayIso()) => {
     const S = st.settings, months = [];
     const sum = { brutto: 0, steuerBrutto: 0, lst: 0, soli: 0, kist: 0, rv: 0, av: 0, kv: 0, pv: 0, steuer: 0, sv: 0, netto: 0, kug: 0, mehr: 0, ug: 0, sonder: 0, echt: 0, prognose: 0 };
@@ -870,7 +872,7 @@ const Core = (() => {
         r = { m, echt: true, brutto: a.brutto, steuerBrutto: a.stL + a.stEZ, lst: a.lst, soli: a.soli, kist: a.kist, rv: a.rv, av: a.av, kv: a.kv, pv: a.pv, steuer: a.steuer, sv: a.sv, netto: a.netto + (a.kug || 0), kug: a.kug || 0,
           mehr: a.mehr.z25 + a.mehr.z50 + a.mehr.base, ug: a.ug ? a.ug.eur : 0, sonder: a.weihnacht || 0 };
       } else {
-        const mp = monthPay(st, calc, m, 'auszahlung');
+        const mp = monthPay(st, calc, m, 'aktuell');
         const n = netto(mp.laufend, mp.einmal, S, i, mp.abzug, mp.basis);
         const korr = S.lohn.lernen ? lernKorrektur(st) : 0;
         const ln = (re) => mp.lines.filter((l) => re(l)).reduce((x, l) => x + l.v, 0);

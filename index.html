@@ -1908,10 +1908,12 @@ const Core = (() => {
     return r;
   };
 
-  /** Vergleich Abrechnung ↔ Toki (Ansicht „Auszahlung“) und Lern-Korrektur der Abzüge */
+  /** Vergleich Abrechnung ↔ Toki und Lern-Korrektur der Abzüge.
+   *  Die Abrechnung des Monats M enthält Grundlohn M UND Mehrarbeit/Urlaubsgeld, die in M angefallen sind
+   *  (ausgezahlt wird die Mehrarbeit erst in M+1) → Vergleich mit Toki-Ansicht „Aktuell“ von M. */
   const abrechnungVergleich = (st, calc, a) => {
     const S = st.settings, mo = Number(a.month.slice(5, 7));
-    const mp = monthPay(st, calc, a.month, 'auszahlung');
+    const mp = monthPay(st, calc, a.month, 'aktuell');
     const t = netto(mp.laufend, mp.einmal, S, mo, mp.abzug, mp.basis);
     // Toki-Abzüge auf exakt das Brutto der Abrechnung → reine Modell-Abweichung bei Steuer/SV
     const mehrEur = a.mehr.z25 + a.mehr.z50 + a.mehr.base;
@@ -1941,7 +1943,7 @@ const Core = (() => {
     return list.length ? list.reduce((x, a) => x + a.korr, 0) / list.length : 0;
   };
 
-  /** Jahres-Gehalt: je Monat Abrechnung (falls eingelesen) sonst Toki-Rechnung (Ansicht „Auszahlung“) */
+  /** Jahres-Gehalt: je Monat Abrechnung (falls eingelesen) sonst Toki-Rechnung (Ansicht „Aktuell“ = wie die Abrechnung: Grundlohn + Mehrarbeit desselben Monats) */
   const gehaltJahr = (st, calc, y, today = todayIso()) => {
     const S = st.settings, months = [];
     const sum = { brutto: 0, steuerBrutto: 0, lst: 0, soli: 0, kist: 0, rv: 0, av: 0, kv: 0, pv: 0, steuer: 0, sv: 0, netto: 0, kug: 0, mehr: 0, ug: 0, sonder: 0, echt: 0, prognose: 0 };
@@ -1953,7 +1955,7 @@ const Core = (() => {
         r = { m, echt: true, brutto: a.brutto, steuerBrutto: a.stL + a.stEZ, lst: a.lst, soli: a.soli, kist: a.kist, rv: a.rv, av: a.av, kv: a.kv, pv: a.pv, steuer: a.steuer, sv: a.sv, netto: a.netto + (a.kug || 0), kug: a.kug || 0,
           mehr: a.mehr.z25 + a.mehr.z50 + a.mehr.base, ug: a.ug ? a.ug.eur : 0, sonder: a.weihnacht || 0 };
       } else {
-        const mp = monthPay(st, calc, m, 'auszahlung');
+        const mp = monthPay(st, calc, m, 'aktuell');
         const n = netto(mp.laufend, mp.einmal, S, i, mp.abzug, mp.basis);
         const korr = S.lohn.lernen ? lernKorrektur(st) : 0;
         const ln = (re) => mp.lines.filter((l) => re(l)).reduce((x, l) => x + l.v, 0);
@@ -3169,6 +3171,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.16', '30.11.2026', ['Abrechnungs-Kontrolle korrigiert: Mehrarbeit wird mit dem Abrechnungsmonat verglichen (nicht mit dem Vormonat)']],
     ['2.15', '26.11.2026', ['Manuelle Zeit wird nur einmalig als Ende eingetragen – „Gehen um …“ zeigt wieder 7/8/9/10 Std.']],
     ['2.14', '26.11.2026', ['Feierabend: Industriestunden antippen → eigene Zeit vorgeben, Toki rechnet die Gehen-Zeit']],
     ['2.13', '24.11.2026', ['Geheimtipp im Design „Auswechselspieler“: Resturlaub antippen 🐙']],
@@ -3606,7 +3609,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     return `<details class="fold slipcard mt-s" ${ui.slipOpen ? 'open' : ''} data-fold="slipOpen" style="margin-bottom:0;box-shadow:none"><summary><span>💶 Laut Abrechnung: <b class="num ${cls}">${nf(a.netto + (a.kug || 0))} €</b> netto</span>${I.chev}</summary><div class="body ${cls}">
       <div class="kpis"><div class="kpi"><div class="k">Brutto</div><div class="v num">${nf(a.brutto, 0)}</div></div><div class="kpi"><div class="k">Steuern</div><div class="v num">${nf(a.steuer, 0)}</div></div><div class="kpi"><div class="k">SV</div><div class="v num">${nf(a.sv, 0)}</div></div></div>
       ${vglTable(v.zeilen)}
-      <p class="xs muted mt-s">Toki = Ansicht „Auszahlung“ (Grundlohn ${MON[Number(m.slice(5, 7)) - 1]} + Mehrarbeit/Urlaubsgeld aus dem Vormonat).${a.restzahlung ? ` Restzahlung laut Abrechnung: ${nf(a.restzahlung)} €.` : ''}</p>
+      <p class="xs muted mt-s">Toki = Ansicht „Aktuell“ ${MON[Number(m.slice(5, 7)) - 1]}: Grundlohn + Mehrarbeit/Urlaubsgeld, die im ${MON[Number(m.slice(5, 7)) - 1]} angefallen sind – so steht es auch auf der Abrechnung (ausgezahlt wird die Mehrarbeit im Folgemonat).${a.restzahlung ? ` Restzahlung laut Abrechnung: ${nf(a.restzahlung)} €.` : ''}</p>
       <button class="btn ghost sm mt-s" data-act="slipDel" data-m="${m}">Abrechnung entfernen</button></div></details>`;
   }
   /** Ein Knopf für beide Dokumente: erkennt Zeitnachweis oder Entgeltabrechnung selbst */
@@ -3660,7 +3663,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
         <div><dt>Rentenversicherung</dt><dd>${nf(t.rv)} €</dd></div><div><dt>Arbeitslosenversicherung</dt><dd>${nf(t.av)} €</dd></div><div><dt>Krankenversicherung</dt><dd>${nf(t.kv)} €</dd></div><div><dt>Pflegeversicherung</dt><dd>${nf(t.pv)} €</dd></div>
         <div class="grp"><dt>Mehrarbeit (brutto)</dt><dd>${nf(t.mehr)} €</dd></div><div><dt>Urlaubsgeld</dt><dd>${nf(t.ug)} €</dd></div><div><dt>Sonderzahlungen</dt><dd>${nf(t.sonder)} €</dd></div>${t.kug ? `<div><dt>Kurzarbeitergeld</dt><dd>${nf(t.kug)} €</dd></div>` : ''}
       </dl></section>
-    <section class="card"><h2>Monate</h2><div class="gjlist ${cls}">${rows}</div><p class="xs muted mt-s">✓ = laut Abrechnung · ~ = Prognose · 🕒 Zeitnachweis · 💶 Abrechnung eingelesen. Monate ohne Abrechnung in der Ansicht „Auszahlung“.</p></section>`;
+    <section class="card"><h2>Monate</h2><div class="gjlist ${cls}">${rows}</div><p class="xs muted mt-s">✓ = laut Abrechnung · ~ = Prognose · 🕒 Zeitnachweis · 💶 Abrechnung eingelesen. Monate ohne Abrechnung wie auf der Abrechnung: Grundlohn + Mehrarbeit desselben Monats (Ansicht „Aktuell“).</p></section>`;
   }
   function steuerHtml(y) {
     const k = C.steuerKlaerung(st, calc, y, today);
