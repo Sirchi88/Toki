@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.16', '30.11.2026', ['Abrechnungs-Kontrolle korrigiert: Mehrarbeit wird mit dem Abrechnungsmonat verglichen (nicht mit dem Vormonat)']],
     ['2.15', '26.11.2026', ['Manuelle Zeit wird nur einmalig als Ende eingetragen – „Gehen um …“ zeigt wieder 7/8/9/10 Std.']],
     ['2.14', '26.11.2026', ['Feierabend: Industriestunden antippen → eigene Zeit vorgeben, Toki rechnet die Gehen-Zeit']],
     ['2.13', '24.11.2026', ['Geheimtipp im Design „Auswechselspieler“: Resturlaub antippen 🐙']],
@@ -443,7 +444,7 @@
     return `<details class="fold slipcard mt-s" ${ui.slipOpen ? 'open' : ''} data-fold="slipOpen" style="margin-bottom:0;box-shadow:none"><summary><span>💶 Laut Abrechnung: <b class="num ${cls}">${nf(a.netto + (a.kug || 0))} €</b> netto</span>${I.chev}</summary><div class="body ${cls}">
       <div class="kpis"><div class="kpi"><div class="k">Brutto</div><div class="v num">${nf(a.brutto, 0)}</div></div><div class="kpi"><div class="k">Steuern</div><div class="v num">${nf(a.steuer, 0)}</div></div><div class="kpi"><div class="k">SV</div><div class="v num">${nf(a.sv, 0)}</div></div></div>
       ${vglTable(v.zeilen)}
-      <p class="xs muted mt-s">Toki = Ansicht „Auszahlung“ (Grundlohn ${MON[Number(m.slice(5, 7)) - 1]} + Mehrarbeit/Urlaubsgeld aus dem Vormonat).${a.restzahlung ? ` Restzahlung laut Abrechnung: ${nf(a.restzahlung)} €.` : ''}</p>
+      <p class="xs muted mt-s">Toki = Ansicht „Aktuell“ ${MON[Number(m.slice(5, 7)) - 1]}: Grundlohn + Mehrarbeit/Urlaubsgeld, die im ${MON[Number(m.slice(5, 7)) - 1]} angefallen sind – so steht es auch auf der Abrechnung (ausgezahlt wird die Mehrarbeit im Folgemonat).${a.restzahlung ? ` Restzahlung laut Abrechnung: ${nf(a.restzahlung)} €.` : ''}</p>
       <button class="btn ghost sm mt-s" data-act="slipDel" data-m="${m}">Abrechnung entfernen</button></div></details>`;
   }
   /** Ein Knopf für beide Dokumente: erkennt Zeitnachweis oder Entgeltabrechnung selbst */
@@ -497,7 +498,7 @@
         <div><dt>Rentenversicherung</dt><dd>${nf(t.rv)} €</dd></div><div><dt>Arbeitslosenversicherung</dt><dd>${nf(t.av)} €</dd></div><div><dt>Krankenversicherung</dt><dd>${nf(t.kv)} €</dd></div><div><dt>Pflegeversicherung</dt><dd>${nf(t.pv)} €</dd></div>
         <div class="grp"><dt>Mehrarbeit (brutto)</dt><dd>${nf(t.mehr)} €</dd></div><div><dt>Urlaubsgeld</dt><dd>${nf(t.ug)} €</dd></div><div><dt>Sonderzahlungen</dt><dd>${nf(t.sonder)} €</dd></div>${t.kug ? `<div><dt>Kurzarbeitergeld</dt><dd>${nf(t.kug)} €</dd></div>` : ''}
       </dl></section>
-    <section class="card"><h2>Monate</h2><div class="gjlist ${cls}">${rows}</div><p class="xs muted mt-s">✓ = laut Abrechnung · ~ = Prognose · 🕒 Zeitnachweis · 💶 Abrechnung eingelesen. Monate ohne Abrechnung in der Ansicht „Auszahlung“.</p></section>`;
+    <section class="card"><h2>Monate</h2><div class="gjlist ${cls}">${rows}</div><p class="xs muted mt-s">✓ = laut Abrechnung · ~ = Prognose · 🕒 Zeitnachweis · 💶 Abrechnung eingelesen. Monate ohne Abrechnung wie auf der Abrechnung: Grundlohn + Mehrarbeit desselben Monats (Ansicht „Aktuell“).</p></section>`;
   }
   function steuerHtml(y) {
     const k = C.steuerKlaerung(st, calc, y, today);

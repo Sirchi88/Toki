@@ -304,6 +304,23 @@ test('Entgeltabrechnung: Kennzahlen lesen, vergleichen, lernen', () => {
   assert.ok(Math.abs(k.sum.lst - (900 + g.months.slice(3).reduce((x, r) => x + r.lst, 0))) < 1e-6);
 });
 
+test('Abrechnungs-Vergleich: Mehrarbeit des Abrechnungsmonats, nicht des Vormonats', () => {
+  const R = (y, ...a) => ({ y, items: a.map(([x, s]) => ({ x, s })) });
+  const a = C.parseAbrechnung([R(800, [282, 'Abrechnungszeitraum']), R(790, [282, 'Oktober 2026']),
+    R(700, [65, 'Bezeichnung'], [259, 'Tg./St.'], [319, 'Faktor'], [404, 'Monatswert'], [498, 'Jahreswert']),
+    R(690, [89, 'ERA Entgelt gesamt'], [415, '3.000,00']), R(670, [89, 'Gesamtbrutto (EBeschV)'], [406, '3.100,00'])]);
+  const S = base(); S.lohn.grundlohn = 3000;
+  const st = { settings: S, entries: {}, absences: [], kontingent: { '2026-09': 20, '2026-10': 20 }, nach: [], abrechnungen: {} };
+  st.entries['2026-09-14'] = ent('07:00', '17:45'); // September: +3 h
+  st.entries['2026-10-12'] = ent('07:00', '15:45'); // Oktober: +1 h
+  const c = C.compute(st, '2026-10-31');
+  const mehr = (m, mo) => C.monthPay(st, c, m, mo).lines.filter((l) => l.mehr).reduce((x, l) => x + l.v, 0);
+  const v = C.abrechnungVergleich(st, c, a);
+  const z = v.zeilen.find((x) => x.k === 'Mehrarbeit');
+  assert.ok(mehr('2026-10', 'aktuell') > 0 && Math.abs(z.toki - mehr('2026-10', 'aktuell')) < 1e-9);
+  assert.ok(Math.abs(z.toki - mehr('2026-10', 'auszahlung')) > 1e-6); // Auszahlung Okt = September-Mehrarbeit
+});
+
 test('Mehrarbeit nur Zuschläge: Grundvergütung wird nicht ausgezahlt', () => {
   const S = base(); S.lohn.mehrNurZuschlag = true;
   const st = { settings: S, entries: {}, absences: [], kontingent: { '2026-06': 20 }, nach: [] };
