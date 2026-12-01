@@ -47,7 +47,11 @@ const FX = (() => {
   .fx-hang span{display:block;width:1.5px;height:var(--len);margin:0 auto;background:linear-gradient(#c9a14a,#7a5d24)}
   .fx-hang svg{display:block;width:46px;margin-top:-4px;filter:drop-shadow(0 6px 8px rgb(0 0 0/.5))}
   @keyframes fx-swing{from{rotate:-5deg}to{rotate:5deg}}
-  @media (prefers-reduced-motion:reduce){.fx-bulb,.fx-bokeh,.fx-hang{animation:none}}
+  .fx-beam{position:absolute;top:-5%;bottom:-5%;width:26vw;max-width:220px;filter:blur(18px);background:linear-gradient(90deg,transparent,rgb(214 28 40/.55) 35%,rgb(255 60 60/.75) 50%,rgb(214 28 40/.55) 65%,transparent);animation:fx-beam 5s ease-in-out infinite alternate}
+  @keyframes fx-beam{from{opacity:.55}to{opacity:.95}}
+  .fx-drip{transform-origin:50% 0;animation:fx-drip 6s ease-in-out infinite alternate}
+  @keyframes fx-drip{from{transform:scaleY(.85)}to{transform:scaleY(1.12)}}
+  @media (prefers-reduced-motion:reduce){.fx-bulb,.fx-bokeh,.fx-hang,.fx-beam,.fx-drip{animation:none}}
   .fx-pop{position:absolute;animation:fx-bob 7s ease-in-out infinite alternate}
   @keyframes fx-bob{from{translate:0 0;rotate:0deg}to{translate:0 14px;rotate:var(--r,6deg)}}
   .fx-buddy{animation:fx-hop 3.2s ease-in-out infinite}
@@ -373,6 +377,26 @@ const FX = (() => {
     back.style.background = 'radial-gradient(120% 60% at 80% -10%,rgb(212 175 95/.14),transparent 60%),radial-gradient(90% 50% at -10% 110%,rgb(212 175 95/.08),transparent 60%),#0b0b0c';
   }
 
+  // ---------- Racing Green: Waldgrün, Kohlschwarz, roter Lichtstrahl mit Spiegelung ----------
+  function racing(back) {
+    back.style.background = 'linear-gradient(180deg,#0b2a1c 0,#08200f 38%,#0e1411 70%,#171717)';
+    back.innerHTML = `<div class="fx-beam" style="left:min(62vw,calc(50vw + 120px))"></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:34vh;background:radial-gradient(60% 55% at min(75vw,calc(50vw + 230px)) 100%,rgb(179 18 30/.45),transparent 70%)"></div>
+      <div style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 60px);height:1px;background:linear-gradient(90deg,transparent,rgb(255 255 255/.14) 20%,rgb(255 255 255/.14) 80%,transparent)"></div>
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgb(255 255 255/.012) 0 1px,transparent 1px 3px)"></div>`;
+  }
+  // ---------- Creative Studio: Zitronengelb, Nachtschwarz, tropfender Lavendel-Lack ----------
+  function studio(back) {
+    back.style.background = '#f6d906';
+    let drips = '';
+    for (let i = 0; i < 9; i++) { const x = 30 + i * 46 + rnd(-10, 10), l = rnd(30, 110), w = rnd(9, 18); drips += `<path class="fx-drip" style="animation-delay:${rnd(0, 4)}s" d="M${x - w / 2} 0 V${l} a${w / 2} ${w / 2} 0 0 0 ${w} 0 V0Z" fill="#8b3dff"/>`; }
+    back.innerHTML = `<svg viewBox="0 0 420 140" preserveAspectRatio="xMidYMin slice" style="position:absolute;left:0;top:0;width:100%;height:20vh;filter:drop-shadow(0 6px 6px rgb(80 20 160/.25))">
+        <path d="M0 0H420V18Q390 26 360 16T300 20T240 14T180 22T120 15T60 21T0 16Z" fill="#8b3dff"/>${drips}
+        <g fill="#fff" opacity=".35">${[60, 152, 244, 336].map((x) => `<ellipse cx="${x}" cy="8" rx="16" ry="3"/>`).join('')}</g></svg>
+      <svg viewBox="0 0 200 80" style="position:absolute;left:-10px;bottom:calc(env(safe-area-inset-bottom) + 60px);width:min(56vw,260px);opacity:.95">
+        <ellipse cx="80" cy="56" rx="70" ry="13" fill="#7a2ff0"/><ellipse cx="70" cy="52" rx="44" ry="6" fill="#a46bff" opacity=".7"/>
+        <circle cx="168" cy="60" r="7" fill="#8b3dff"/><circle cx="186" cy="52" r="4" fill="#8b3dff"/><circle cx="12" cy="44" r="5" fill="#8b3dff"/></svg>`;
+  }
   // ---------- Goldene Weihnacht: dunkel, edel, verspielt ----------
   const BAUBLE = (c1, c2, id) => `<svg viewBox="0 0 60 80"><defs><radialGradient id="bb${id}" cx="35%" cy="55%" r="65%"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="#1a0a06"/></radialGradient></defs>
     <rect x="23" y="10" width="14" height="9" rx="2" fill="#c9a14a"/><path d="M27 10 Q30 2 33 10" fill="none" stroke="#c9a14a" stroke-width="2"/>
@@ -475,6 +499,8 @@ const FX = (() => {
     else if (theme === 'pop') pop(back);
     else if (theme === 'eco') eco(back);
     else if (theme === 'gold') gold(back);
+    else if (theme === 'racing') racing(back);
+    else if (theme === 'studio') studio(back);
     else if (theme === 'doodle') doodle(back, front);
     else if (theme === 'werk') werkhalle(back);
     else if (theme === 'schrank') schaltschrank(back);
@@ -494,6 +520,8 @@ const FX = (() => {
     nordpol: '<div style="position:absolute;inset:8px;border-radius:10px;border:4px solid transparent;background:linear-gradient(#141b24,#141b24) padding-box,repeating-linear-gradient(-45deg,#d42a2a 0 6px,#fff 6px 12px) border-box"></div><div style="position:absolute;left:16px;bottom:14px;width:36px;height:10px;border-radius:6px;background:#22a35a"></div>',
     noel: `<div style="position:absolute;left:14px;top:-2px;width:26px">${BAUBLE('#9e1b2a', '#ff6b6b', 'pa')}</div><div style="position:absolute;right:16px;top:6px;width:20px">${BAUBLE('#a07a2c', '#ffe19a', 'pb')}</div><div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font:italic 600 19px 'Toki PlayfairI',Georgia,serif;color:#e6c97f">Frohe Weihnacht</div>`,
     doodle: `<div style="position:absolute;right:6px;bottom:-6px;width:40px">${BUDDY}</div><div style="position:absolute;left:10px;top:8px;width:26px;opacity:.7">${DOODLES.sun}</div>`,
+    racing: '<div style="position:absolute;right:14px;top:-4px;bottom:-4px;width:22px;filter:blur(5px);background:linear-gradient(90deg,transparent,#e0202e,transparent)"></div><div style="position:absolute;left:10px;top:14px;line-height:.9;font:700 20px \'Toki Playfair\',Georgia,serif;color:#d8202c;letter-spacing:.02em">BUILT<br><span style="color:#f4efe6;font-size:12px;letter-spacing:.12em">DIFFERENTLY</span></div>',
+    studio: '<svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:16px"><path d="M0 0H100V6Q90 9 80 6T60 7T40 5T20 8T0 6Z" fill="#8b3dff"/><rect x="22" y="4" width="4" height="12" rx="2" fill="#8b3dff"/><rect x="64" y="4" width="3" height="9" rx="1.5" fill="#8b3dff"/></svg><div style="position:absolute;left:0;right:0;top:22px;text-align:center;font:24px \'Toki Archivo\',Impact,sans-serif;letter-spacing:-.04em;color:#121212">CREATIVE</div><div style="position:absolute;left:50%;bottom:6px;width:42px;height:9px;margin-left:-21px;border-radius:50%;background:#8b3dff"></div>',
     dark: '<div style="position:absolute;left:10px;top:12px;right:40%;height:8px;border-radius:4px;background:#3a3c42"></div><div style="position:absolute;left:10px;top:26px;right:55%;height:8px;border-radius:4px;background:#8fd1c1"></div>',
   }[id] || '');
   return { set, preview };
