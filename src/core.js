@@ -102,7 +102,7 @@ const Core = (() => {
     theme: 'dark',
     arbeit: { wochenstunden: 35, brotzeit: 15, mittag: 30, land: 'BY', mariae: true, halb24: false, halb31: false },
     lohn: {
-      grundlohn: 0, stundenlohn: 0, zeigen: true, auszahlung: 'folgemonat', nettoAbzug: 0, mehrNurZuschlag: false, lernen: true,
+      grundlohn: 0, stundenlohn: 0, zeigen: true, auszahlung: 'folgemonat', nettoAbzug: 0, mehrNurZuschlag: false, lernen: false,
       sonder: [{ id: 'weihnachtsgeld', name: 'Weihnachtsgeld', art: 'einmalig', monat: 11, modus: 'betrag', wert: 0 }],
     },
     zk: { stand: 0, datum: '', samstagBonus: true, max: 35, min: -35 },
@@ -244,70 +244,73 @@ const Core = (() => {
         w.days.push(day);
       }
       const zkDebit = zkUnits * soll;
-      let T = wd + sat;
-      let offset = 0;
-      if (zkDebit > 0 && T > 0) { offset = Math.min(T, zkDebit); T -= offset; }
-      let zkChange = -zkDebit + offset;
+      // Je Monat getrennt: Endet ein Monat innerhalb der Woche, ist der Monat abgeschlossen –
+      // ZK-Tage, Unterzeit und Plus werden nur innerhalb ihres Monats verrechnet (kein Ausgleich über den Monatswechsel).
+      // Ohne Monatswechsel gibt es genau einen Abschnitt = wie bisher die ganze Woche. Zuschläge bleiben wochenweise.
+      const segs = new Map();
+      for (const day of w.days) {
+        const mo = ym(day.date);
+        if (!segs.has(mo)) segs.set(mo, { month: mo, c: 0, sat: 0, debit: 0 });
+        const sg = segs.get(mo);
+        if (day.absence && day.absence.type === 'zk') sg.debit += day.absence.units * soll;
+        if (day.entry && !(day.absence && day.absence.full)) {
+          sg.c += day.entry.hours - day.target;
+          if (dow(day.date) === 6) sg.sat += day.entry.hours;
+        }
+      }
+      let offset = 0, zkChange = 0;
       let mehr = 0, mehrNach = 0, toZK = 0, bonus = 0, under = 0, satMehr = 0, satZK = 0, satH = 0;
       const parts = [];
-      if (T < 0) { under = -T; zkChange += T; }
-      else if (T > 0) {
-        // Endet ein Monat innerhalb der Woche, zählt jeder Tag zum Kontingent seines Monats.
-        // ZK-Verrechnung (offset) und Zuschläge bleiben wochenweise.
-        const segs = new Map();
-        for (const day of w.days) {
-          const mo = ym(day.date);
-          if (!segs.has(mo)) segs.set(mo, { month: mo, c: 0, sat: 0 });
-          if (day.entry && !(day.absence && day.absence.full)) {
-            const sg = segs.get(mo);
-            sg.c += day.entry.hours - day.target;
-            if (dow(day.date) === 6) sg.sat += day.entry.hours;
-          }
-        }
-        const pos = [...segs.values()].filter((x) => x.c > 0);
-        const sumPos = pos.reduce((a, x) => a + x.c, 0) || 1;
-        for (const sg of pos) {
-          const share = (sg.c / sumPos) * T; // Anteil am Wochen-Plus (nach ZK-Verrechnung und Unterzeit)
-          const u = used[sg.month] || 0;
-          const baseK = Number(kont[sg.month]) || 0;
-          const totalK = baseK + (nachByMonth[sg.month] || 0);
-          const avail = Math.max(0, totalK - u);
-          // Zeitlich: erst füllt das Plus der Wochentage das Kontingent, dann der Samstag;
-          // was vom Samstag danach übrig bleibt, geht ins Zeitkonto und bekommt den 25-%-Bonus
-          const satEff = Math.min(sg.sat, share);
-          const wdToMehr = Math.min(share - satEff, avail);
-          const satToMehr = Math.min(satEff, avail - wdToMehr);
-          const m1 = satToMehr + wdToMehr;
-          const nach1 = Math.max(0, m1 - Math.max(0, baseK - u));
-          used[sg.month] = u + m1;
-          const z1 = share - m1;
-          const b1 = S.zk.samstagBonus ? (satEff - satToMehr) * 0.25 : 0;
-          parts.push({ month: sg.month, mehr: m1, mehrNach: nach1, toZK: z1, bonus: b1, satH: sg.sat, satMehr: satToMehr, satZK: satEff - satToMehr });
-          mehr += m1; mehrNach += nach1; toZK += z1; bonus += b1; satMehr += satToMehr; satZK += satEff - satToMehr; satH += sg.sat;
-        }
-        zkChange += toZK + bonus;
+      for (const sg of segs.values()) {
+        const off = sg.debit > 0 && sg.c > 0 ? Math.min(sg.c, sg.debit) : 0;
+        const T = sg.c - off;
+        offset += off; zkChange += -sg.debit + off;
+        sg.off = off; sg.mehr = 0;
+        if (T < 0) { under += -T; zkChange += T; continue; }
+        if (T === 0) continue;
+        const u = used[sg.month] || 0;
+        const baseK = Number(kont[sg.month]) || 0;
+        const totalK = baseK + (nachByMonth[sg.month] || 0);
+        const avail = Math.max(0, totalK - u);
+        // Zeitlich: erst füllt das Plus der Wochentage das Kontingent, dann der Samstag;
+        // was vom Samstag danach übrig bleibt, geht ins Zeitkonto und bekommt den 25-%-Bonus
+        const satEff = Math.min(sg.sat, T);
+        const wdToMehr = Math.min(T - satEff, avail);
+        const satToMehr = Math.min(satEff, avail - wdToMehr);
+        const m1 = satToMehr + wdToMehr;
+        const nach1 = Math.max(0, m1 - Math.max(0, baseK - u));
+        used[sg.month] = u + m1;
+        const z1 = T - m1;
+        const b1 = S.zk.samstagBonus ? (satEff - satToMehr) * 0.25 : 0;
+        sg.mehr = m1;
+        parts.push({ month: sg.month, mehr: m1, mehrNach: nach1, toZK: z1, bonus: b1, satH: sg.sat, satMehr: satToMehr, satZK: satEff - satToMehr });
+        mehr += m1; mehrNach += nach1; toZK += z1; bonus += b1; satMehr += satToMehr; satZK += satEff - satToMehr; satH += sg.sat;
+        zkChange += z1 + b1;
       }
       const pay = zuschlag(mehr, rate);
-      const Tfull = T + offset;
-      /** Zeitkonto-Wirkung nur der Tage lo < d <= hi (Mehrarbeit wird zuerst aus den frühen Tagen bedient) */
+      /** Zeitkonto-Wirkung nur der Tage lo < d <= hi, je Monatsabschnitt (Mehrarbeit wird zuerst aus den frühen Tagen bedient) */
       const zkPart = (lo, hi) => {
         if ((!lo || w.monday > lo) && (!hi || w.sunday <= hi)) return zkChange;
         if ((lo && w.sunday <= lo) || (hi && w.monday > hi)) return 0;
-        let tp = 0, satP = 0, debitP = 0, beforeT = 0;
-        for (const day of w.days) {
-          const c = day.entry && !(day.absence && day.absence.full) ? day.entry.hours - day.target : 0;
-          if (lo && day.date <= lo) { beforeT += c; continue; }
-          if (hi && day.date > hi) continue;
-          if (day.absence && day.absence.type === 'zk') debitP += day.absence.units * soll;
-          tp += c; if (c && dow(day.date) === 6) satP += day.entry.hours;
+        let sum = 0;
+        for (const sg of segs.values()) {
+          let tp = 0, satP = 0, debitP = 0, beforeT = 0;
+          for (const day of w.days) {
+            if (ym(day.date) !== sg.month) continue;
+            const c = day.entry && !(day.absence && day.absence.full) ? day.entry.hours - day.target : 0;
+            if (lo && day.date <= lo) { beforeT += c; continue; }
+            if (hi && day.date > hi) continue;
+            if (day.absence && day.absence.type === 'zk') debitP += day.absence.units * soll;
+            tp += c; if (c && dow(day.date) === 6) satP += day.entry.hours;
+          }
+          const offP = debitP > 0 && tp > 0 ? Math.min(tp, debitP) : 0;
+          let restP = tp - offP;
+          if (restP > 0) { const mehrP = Math.max(0, sg.mehr - Math.max(0, beforeT)); restP = Math.max(0, restP - mehrP); }
+          const bonusP = restP > 0 && S.zk.samstagBonus ? Math.min(restP, satP) * 0.25 : 0;
+          sum += -debitP + offP + restP + bonusP;
         }
-        const offP = debitP > 0 && tp > 0 ? Math.min(tp, debitP) : 0;
-        let restP = tp - offP;
-        if (restP > 0) { const mehrP = Math.max(0, mehr - Math.max(0, beforeT)); restP = Math.max(0, restP - mehrP); }
-        const bonusP = restP > 0 && S.zk.samstagBonus ? Math.min(restP, satP) * 0.25 : 0;
-        return -debitP + offP + restP + bonusP;
+        return sum;
       };
-      void Tfull;
       const zkEff = zkPart(zkStart, null);
       zkTodaySum += zkPart(zkStart, today);
       zk += zkEff;
@@ -318,14 +321,8 @@ const Core = (() => {
       for (const day of w.days) if (day.absence && day.absence.type === 'zk' && day.date > today) { zkVerplant += day.absence.units * soll; zkVerplantTage += day.absence.units; }
       Object.assign(w, { parts, worked, wd, sat, satOnly, zkUnits, zkDebit, offset, mehr, mehrNach, toZK, bonus, satMehr, satZK, satH, under, zkChange: zkEff, zkAfter: zk, fzaAfter: fza, pay, capped });
     }
-    // Nachträglich eingetragene ZK-/FZA-Tage, die vor dem Stichtag liegen, trotzdem abziehen
-    let late = 0, lateF = 0;
-    for (const a of st.absences || []) {
-      if (!a.created) continue;
-      if (a.type === 'zk' && a.created > (Number(S.zk.setAt) || 0) && zkStart) for (const [d, x] of absMap) if (x.id === a.id && d <= zkStart) late += x.units * soll;
-      if (a.type === 'fza' && a.created > (Number(S.urlaub.fzaSetAt) || 0) && fzaStart) for (const [d, x] of absMap) if (x.id === a.id && d <= fzaStart) lateF += x.units * soll;
-    }
-    zk -= late; fza -= lateF;
+    // Ein Stand mit Stichtag enthält bereits alle Tage bis einschließlich Stichtag – ZK-/FZA-Tage davor werden NIE noch einmal abgezogen
+    const lateF = 0;
     // Stand „heute“: alle eingetragenen Arbeitszeiten zählen (auch im Voraus erfasste), nur künftige ZK-Tage sind „verplant“
     zkToday = zk + zkVerplant; void zkTodaySum;
     fzaToday = (Number(S.urlaub.fzaStand) || 0) - fzaTodaySum - lateF;
@@ -883,7 +880,7 @@ const Core = (() => {
       } else {
         const mp = monthPay(st, calc, m, 'aktuell');
         const n = netto(mp.laufend, mp.einmal, S, i, mp.abzug, mp.basis);
-        const korr = S.lohn.lernen ? lernKorrektur(st) : 0;
+        const korr = 0; // Abrechnungen sind nur Vergleich – Toki lernt nicht mehr daraus (Nutzerwunsch)
         const ln = (re) => mp.lines.filter((l) => re(l)).reduce((x, l) => x + l.v, 0);
         r = { m, echt: false, brutto: n.gross, steuerBrutto: n.gross, lst: n.lst, soli: n.soli, kist: n.kist, rv: n.sv.rv, av: n.sv.av, kv: n.sv.kv, pv: n.sv.pv, steuer: n.taxSum, sv: n.svSum, netto: n.net + korr, kug: mp.kug || 0,
           mehr: ln((l) => l.mehr), ug: ln((l) => /^Urlaubsgeld/.test(l.k)), sonder: ln((l) => !l.mehr && !l.mav && !l.kurz && !/^Urlaubsgeld|^Grundgehalt/.test(l.k)) };

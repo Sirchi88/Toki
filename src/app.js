@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.18', '01.12.2026', ['Gehalt: Toki lernt nicht mehr aus Abrechnungen (nur noch Vergleich) – Netto wieder wie vorher', 'Zeitkonto: Tage bis zum Stichtag des Stands werden nie doppelt abgezogen', 'Monatswechsel in der Woche: ZK-Tage und Plus werden je Monat getrennt verrechnet']],
     ['2.17', '30.11.2026', ['Gehalt „Auszahlung“: Abrechnungs-Netto = Abschlag des Monats + Restzahlung des Vormonats', '„Nur Zuschläge“ wird zurückgesetzt, wenn eine Abrechnung die Mehrarbeit wieder voll zahlt', '„Lohnt sich Mehrarbeit?“ mit Lern-Korrektur repariert']],
     ['2.16', '30.11.2026', ['Abrechnungs-Kontrolle korrigiert: Mehrarbeit wird mit dem Abrechnungsmonat verglichen (nicht mit dem Vormonat)']],
     ['2.15', '26.11.2026', ['Manuelle Zeit wird nur einmalig als Ende eingetragen – „Gehen um …“ zeigt wieder 7/8/9/10 Std.']],
@@ -470,24 +471,18 @@
     try { a = C.parseAbrechnung(await PdfText.lines(buf)); v = C.abrechnungVergleich(st, calc, a); }
     catch (e) { sheet(`<h3>PDF nicht lesbar</h3><p class="muted">${esc(e.message || String(e))}</p><button class="btn mt" data-act="close">OK</button>`); return; }
     const s = S();
-    const opts = [];
-    if (v.grundAnders) opts.push(['grund', `Grundgehalt auf <b>${EUR(a.grund)}</b> setzen (bisher ${EUR(Number(s.lohn.grundlohn) || 0)})`]);
-    if (s.lohn.mehrNurZuschlag && a.mehr.base > 0) opts.push(['nurZaus', 'Mehrarbeit wieder <b>voll</b> rechnen (Grundvergütung + Zuschläge) – diese Abrechnung zahlt sie komplett aus']);
-    if (v.nurZuschlag && !s.lohn.mehrNurZuschlag) opts.push(['nurZ', 'Mehrarbeit wie hier rechnen: <b>nur Zuschläge</b> auszahlen (nur relevant bei Kurzarbeit, die weniger als 3 Monate vorbei ist)']);
-    const korrTxt = Math.abs(v.korr) < 0.5 ? 'Steuer & Sozialversicherung rechnet Toki auf dieses Brutto praktisch genau.' : `Auf dasselbe Brutto zieht Toki <b>${nf(Math.abs(v.korr))} € ${v.korr > 0 ? 'zu viel' : 'zu wenig'}</b> ab – das gleiche ich künftig aus.`;
+    // Abrechnungen sind nur zum Vergleich da: Toki übernimmt daraus nichts in die Einstellungen und lernt nicht (Nutzerwunsch)
+    const opts = s.lohn.mehrNurZuschlag && a.mehr.base > 0 ? [['nurZaus', 'Mehrarbeit wieder <b>voll</b> rechnen (Grundvergütung + Zuschläge) – diese Abrechnung zahlt sie komplett aus']] : [];
     sheet(`<h3>Abrechnung ${monthName(a.month)}</h3>
       <p class="small muted">Brutto ${EUR(a.brutto)} · Netto ${EUR(a.netto)}${a.mehr.h25 + a.mehr.h50 ? ` · Mehrarbeit ${H(a.mehr.h25)} à 25 %, ${H(a.mehr.h50)} à 50 %` : ''}${a.ug ? ` · Urlaubsgeld ${D1(a.ug.tage)} Tage` : ''}</p>
       ${vglTable(v.zeilen)}
-      <h4 style="margin:12px 0 6px">Was ich daraus lerne</h4>
-      <p class="small">${korrTxt}</p>
+      <p class="xs muted mt-s">Nur zum Vergleich – Toki rechnet weiter mit deinen Einstellungen und übernimmt nichts aus der Abrechnung.</p>
       ${opts.map(([k, t]) => `<label class="switch"><span class="small">${t}</span><input type="checkbox" class="slipopt" data-k="${k}" checked></label>`).join('')}
       ${(st.abrechnungen || {})[a.month] ? '<p class="xs muted">Für diesen Monat ist schon eine Abrechnung gespeichert – sie wird ersetzt.</p>' : ''}
       <p class="xs muted mt-s">Das PDF wird nur auf deinem Gerät gelesen. Gespeichert werden nur die Zahlen (keine Namen, keine Steuer-ID, keine Bankdaten).</p>
-      <div class="grid2 mt"><button class="btn ghost" data-act="close">Nur prüfen</button><button class="btn" id="slipOk">Speichern & lernen</button></div>`,
+      <div class="grid2 mt"><button class="btn ghost" data-act="close">Nur prüfen</button><button class="btn" id="slipOk">Speichern</button></div>`,
     (el) => el.querySelector('#slipOk').addEventListener('click', () => {
       const on = (k) => { const c = el.querySelector(`.slipopt[data-k="${k}"]`); return c && c.checked; };
-      if (on('grund')) s.lohn.grundlohn = a.grund;
-      if (on('nurZ')) s.lohn.mehrNurZuschlag = true;
       if (on('nurZaus')) s.lohn.mehrNurZuschlag = false;
       const keep = { ...a }; delete keep.lines;
       st.abrechnungen = { ...(st.abrechnungen || {}), [a.month]: { ...keep, korr: v.korr, importiert: Date.now() } };
@@ -1307,7 +1302,7 @@
     return `${head}
     <div class="between" style="margin-bottom:10px"><button class="iconbtn" data-act="nmonth" data-d="-1">${I.left}</button><span class="mhead"><b class="onbg mname">${monthName(m)}</b><span class="docs mini">${docBadges(m)}</span></span><button class="iconbtn" data-act="nmonth" data-d="1">${I.right}</button></div>
     <div class="gmode"><div class="seg mini"><button aria-pressed="${modus === 'aktuell'}" data-act="gmode" data-v="aktuell">Aktuell</button><button aria-pressed="${modus === 'auszahlung'}" data-act="gmode" data-v="auszahlung">Auszahlung</button></div></div>
-    ${nettoResult(lines, mp.laufend, mp.einmal, s, mo, mp.abzug, calc.rate, cls, note, { l: mp.extraL, e: mp.extraE, inkl: mp.lines.some((l) => l.extra && !l.mehr), basis: mp.basis, kurz: mp.kurz, korr: s.lohn.lernen ? C.lernKorrektur(st) : 0, korrN: Math.min(3, Object.keys(st.abrechnungen || {}).length), afterHero: docCard(m) })}
+    ${nettoResult(lines, mp.laufend, mp.einmal, s, mo, mp.abzug, calc.rate, cls, note, { l: mp.extraL, e: mp.extraE, inkl: mp.lines.some((l) => l.extra && !l.mehr), basis: mp.basis, kurz: mp.kurz, korr: 0, korrN: Math.min(3, Object.keys(st.abrechnungen || {}).length), afterHero: docCard(m) })}
     ${yG > 0 ? `<section class="card"><h2>Mehrarbeit ${y}</h2><dl class="money ${cls}" style="margin-top:0"><div><dt>Mehrarbeit brutto</dt><dd>${nf(yG)} €</dd></div><div class="sum"><dt>davon netto ca.</dt><dd>${nf(yN)} €</dd></div></dl></section>` : ''}
     <div class="exportmini"><span>Bericht ${monthName(m)}</span><button class="btn sm ghost" data-act="exportPdf">PDF</button><button class="btn sm ghost" data-act="exportXlsx">Excel</button></div>
     ${foot(s)}`;
@@ -1443,7 +1438,6 @@
       <div class="grid2">${fld(`Geburtsjahr ${info('alter')}`, 'steuer.geburtsjahr', s.steuer.geburtsjahr || '', 'inputmode="numeric" placeholder="z. B. 1990"')}<div></div></div>
       ${sw('Kirchensteuer', 'steuer.kirche', s.steuer.kirche)}${sw('Freiwillig gesetzlich versichert', 'steuer.freiwillig', s.steuer.freiwillig, 'Einkommen über der Versicherungspflichtgrenze: Beitrag wird abgeführt, Arbeitgeber zahlt Zuschuss – unterm Strich gleich, Anzeige wie auf deiner Abrechnung')}
       ${!s.steuer.geprueft ? '<button class="btn soft sm" data-act="steuerOk">✓ Angaben stimmen so</button>' : '<p class="xs muted">✓ Steuerdaten geprüft</p>'}
-      ${sw('Aus Abrechnungen lernen', 'lohn.lernen', s.lohn.lernen, 'Gleicht die Abweichung bei Steuer & SV aus deinen eingelesenen Entgeltabrechnungen aus')}
       ${sw('Mehrarbeit: nur Zuschläge auszahlen', 'lohn.mehrNurZuschlag', s.lohn.mehrNurZuschlag, 'Nur relevant bei Kurzarbeit, die weniger als 3 Monate vorbei ist: dann werden nur die Zuschläge ausgezahlt, die Grundstunden gehen aufs Konto Mehrarbeit zur Verrechnung.')}
       <button class="btn mt" data-act="steuerKlaerung">🧾 Steuererklärung</button>`)}
     ${sec('konto', `${Sync.code ? '☁ ' : ''}Synchronisation Endgeräte${Sync.code ? ` <span class="syncdot ${sync.status}"></span>` : ''}`, '<div id="syncinfo">' + syncInfoHtml() + '</div>')}

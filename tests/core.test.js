@@ -63,12 +63,24 @@ test('Nachbeantragte Mehrarbeit wird separat ausgewiesen', () => {
   assert.strictEqual(w.mehrNach, 4);
 });
 
-test('Nachgetragener ZK-Tag vor dem Stichtag wird abgezogen, geplanter als "verplant"', () => {
+test('ZK-Stand mit Stichtag: Tage bis zum Stichtag nie doppelt abziehen, geplante als "verplant"', () => {
   const S = base(); S.zk.stand = 34.88; S.zk.datum = '2026-11-16'; S.zk.setAt = 1000;
   const st = { settings: S, entries: {}, absences: [{ id: 'a', from: '2026-11-13', to: '2026-11-13', type: 'zk', created: 2000 }, { id: 'b', from: '2026-11-27', to: '2026-11-27', type: 'zk', created: 2000 }], kontingent: {}, nach: [] };
   const c = C.compute(st, '2026-11-16');
-  assert.strictEqual(Math.round(c.zk * 100) / 100, 27.88);
+  assert.strictEqual(Math.round(c.zk * 100) / 100, 34.88); // 13.11. steckt schon im Stand vom 16.11.
   assert.strictEqual(c.zkVerplant, 7);
+});
+
+test('Monatswechsel in der Woche: ZK-Tag Ende November wird nicht mit Dezember-Plus verrechnet', () => {
+  const S = base(); S.zk.stand = 7; S.zk.datum = '2026-11-29';
+  const st = { settings: S, entries: {}, absences: [{ id: 'z', from: '2026-11-30', to: '2026-11-30', type: 'zk' }], kontingent: { '2026-12': 10 }, nach: [] };
+  st.entries['2026-12-01'] = ent('07:00', '16:45'); // +2 h
+  st.entries['2026-12-02'] = ent('07:00', '16:45'); // +2 h
+  const c = C.compute(st, '2026-12-02');
+  const w = c.weekMap.get('2026-11-30');
+  assert.strictEqual(w.offset, 0);
+  assert.strictEqual(w.mehr, 4); // Dezember-Plus → Mehrarbeit Dezember
+  assert.strictEqual(Math.round(c.zk * 100) / 100, 0); // 7 − 7 (ZK-Tag 30.11.) genau einmal
 });
 
 test('Feiertage Bayern 2026 (Ostern 05.04.)', () => {
@@ -105,13 +117,13 @@ test('Monatswechsel in der Woche: jeder Tag zählt zum Kontingent seines Monats'
   assert.strictEqual(c.weekMap.get('2026-11-30').pay.h25, 6);
 });
 
-test('Monatswechsel + ZK-Tag in derselben Woche: Wochenbetrachtung, Plus geht ans Zeitkonto', () => {
+test('Monatswechsel + ZK-Tag in derselben Woche: je Monat getrennt verrechnet', () => {
   const S = base();
   const st = { settings: S, entries: { '2026-11-30': ent('07:00', '16:45') }, absences: [{ id: 'z', from: '2026-12-04', to: '2026-12-04', type: 'zk' }], kontingent: { '2026-11': 10, '2026-12': 10 }, nach: [] };
   for (const d of ['2026-12-01', '2026-12-02', '2026-12-03']) st.entries[d] = ent('07:00', '15:45');
   const w = C.compute(st, '2026-12-06').weekMap.get('2026-11-30');
-  assert.strictEqual(w.mehr, 0);
-  assert.strictEqual(w.zkChange, -2);
+  assert.strictEqual(w.mehr, 2); // November-Plus (Mo) → Mehrarbeit November
+  assert.strictEqual(w.zkChange, -4); // Dezember: +3 h mit ZK-Tag (−7 h) verrechnet
 });
 
 test('Netto-Monat nutzt die Mehrarbeit desselben Monats', () => {
