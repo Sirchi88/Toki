@@ -1258,3 +1258,7 @@ body:is([data-theme=spritz],[data-theme=editorial]) .nsplit b{font-size:clamp(18
 .ampdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:var(--onbg,var(--fg));opacity:.25;transition:width .3s,opacity .3s;cursor:pointer}
 .ampdots button.on{width:16px;opacity:.75}
 @media (prefers-reduced-motion:reduce){.amptrack{transition:none}}
+
+.dot.p{background:#f6e7a1;box-shadow:0 0 0 2px rgb(246 231 161/.18)}
+.thg{margin-top:8px}.thg:first-of-type{margin-top:4px}
+.thg-on{color:var(--primary);font-weight:700}

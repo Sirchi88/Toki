@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.24', '01.12.2026', ['Designs in Ordnern sortiert (Klassisch, Rennsport, Bunt, Arbeit & Sport, Feiertage)', 'Kontenleiste: „Urlaub gepl.“ und „Urlaub in…“ mit pastellgelbem Punkt']],
     ['2.23', '01.12.2026', ['Kontenleiste läuft immer nach rechts durch, ohne Hüpfen', 'Wechselintervall 3 oder 5 s (unter den Designs)', '„Nächster Urlaub“ in T']],
     ['2.22', '01.12.2026', ['Feierabend: zweite Kontenleiste (Urlaub verplant, Nächster Urlaub, T-Zug) – wechselt alle 3 s oder per Wischen', 'Rennsport-Gelb in vier weiteren Farben', 'Entgeltabrechnung wird nur noch abgelegt (keine Kontrolle)']],
     ['2.21', '01.12.2026', ['Neue Designs: Giftlimette, Editorial, Spritzig, Rennsport-Gelb', 'Toki-Logo passt sich jedem Design farblich an', 'Designs Standard, Schwarz/Weiß, Blau, Grün und Rot-Weiß Arena entfernt']],
@@ -79,6 +80,14 @@
   ];
   /** Designs im Unterordner „Feiertage“ */
   const FEST = ['xmas', 'noel', 'lebkuchen', 'markt', 'nordpol'];
+  /** Design-Ordner in den Einstellungen (jedes Design genau einmal) */
+  const THEME_GROUPS = [
+    ['klassisch', '✨ Klassisch', ['dark', 'light', 'gold', 'eco', 'editorial']],
+    ['rennsport', '🏁 Rennsport', ['drift', 'drift-puder', 'drift-champ', 'drift-acid', 'drift-burgund', 'racing']],
+    ['bunt', '🎨 Bunt & verspielt', ['neon', 'studio', 'spritz', 'limette', 'pop', 'doodle', 'fryer']],
+    ['arbeit', '🛠 Arbeit & Sport', ['werk', 'schrank', 'dorf']],
+    ['fest', '🎄 Feiertage', FEST],
+  ];
   const THEME_IDS = THEMES.map((t) => t[0]);
   /** Toki-Logo als Inline-SVG: Farben kommen je Design aus --logo-a/--logo-b (Kachel) und --logo-t (T) */
   const LOGO_SVG = '<svg class="logo" viewBox="15 3 90 88" aria-hidden="true"><defs><linearGradient id="logoShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><rect x="19" y="6" width="82" height="80" rx="15" style="fill:var(--logo-a)"/><rect x="19" y="46" width="82" height="40" rx="15" style="fill:var(--logo-b)"/><rect x="19" y="40" width="82" height="20" style="fill:var(--logo-b);opacity:.5"/><rect x="19" y="6" width="82" height="80" rx="15" fill="url(#logoShade)"/><path d="M37.5 21H80.5V34H65.5V69H52.5V34H37.5Z" style="fill:var(--logo-t)"/></svg>';
@@ -605,8 +614,8 @@
     </div>`;
     // Endlos nach rechts: Gruppe 1 | Gruppe 2 | Kopie von Gruppe 1 (danach unsichtbar zurück auf Anfang)
     return `<div class="ampwrap"><div class="amptrack" style="transform:translate3d(calc(${-i} * (100% + 12px)),0,0)">${g1}<div class="ampel">
-      <button class="amp" data-act="tab" data-tab="urlaub" title="Verplante freie Tage bis 31.03.${Number(curY) + 1}"><div class="k"><span class="dot n"></span>Urlaub verplant</div><div class="v num">${D1(au.verplant)} T</div></button>
-      <button class="amp" data-act="tab" data-tab="urlaub" title="Arbeitstage bis zum nächsten Urlaubstag${au.naechster ? ' (' + dShort(au.naechster) + ')' : ''}"><div class="k"><span class="dot ${au.naechster && au.arbeitstage <= 3 ? '' : 'n'}"></span>Nächster Urlaub</div><div class="v num">${nx}</div></button>
+      <button class="amp" data-act="tab" data-tab="urlaub" title="Verplante freie Tage bis 31.03.${Number(curY) + 1}"><div class="k"><span class="dot p"></span>Urlaub gepl.</div><div class="v num">${D1(au.verplant)} T</div></button>
+      <button class="amp" data-act="tab" data-tab="urlaub" title="Arbeitstage bis zum nächsten Urlaubstag${au.naechster ? ' (' + dShort(au.naechster) + ')' : ''}"><div class="k"><span class="dot p"></span>Urlaub in…</div><div class="v num">${nx}</div></button>
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${tz <= 0 ? 'r' : ''}"></span>T-Zug</div><div class="v num">${D1(tz)} T</div></button>
     </div>${g1.replace(/data-act="krake"[^>]*/, 'data-act="tab" data-tab="urlaub"').replace('<div class="ampel">', '<div class="ampel" aria-hidden="true">')}</div><div class="ampdots"><button data-act="ampGo" data-i="0" aria-label="Konten" class="${i === 0 ? 'on' : ''}"></button><button data-act="ampGo" data-i="1" aria-label="Urlaub" class="${i === 1 ? 'on' : ''}"></button></div></div>`;
   }
@@ -1432,8 +1441,10 @@
     const zkInfo = s.zk.datum ? `Stand am ${dShort(s.zk.datum)}${s.zk.datum.slice(0, 4)}: <b>${sH(Number(s.zk.stand) || 0)}</b> → heute: <b>${sH(calc.zk)}</b>` : 'Stand eintragen – das Datum wird automatisch auf heute gesetzt.';
     return `${demoTop}<h1>Einstellungen</h1>
     ${!storageOk ? '<div class="notice danger" style="margin-bottom:14px">Dein Browser erlaubt hier kein dauerhaftes Speichern. Sichere deine Daten unter „Datentransport“.</div>' : ''}
-    ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; return sec('design', 'Design', `<div class="themes">${THEMES.filter((t) => !FEST.includes(t[0])).map(thBtn).join('')}</div><details class="fold festfold" ${ui.festOpen || FEST.includes(curTheme()) ? 'open' : ''} data-fold="festOpen"><summary><span>📁 Feiertage <span class="xs muted">(${FEST.length})</span></span>${I.chev}</summary><div class="body"><div class="themes">${THEMES.filter((t) => FEST.includes(t[0])).map(thBtn).join('')}</div></div></details>
-      <div class="mt">${sw('Kontenleiste automatisch wechseln', 'ampelWechsel', s.ampelWechsel !== false, 'Feierabend: Zeitkonto · MEA · Resturlaub → Urlaub verplant · Nächster Urlaub · T-Zug. Aus = nur per Wischen.')}
+    ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; const ct = curTheme(); const byId = Object.fromEntries(THEMES.map((t) => [t[0], t]));
+      const folder = ([key, title, ids]) => { const has = ids.includes(ct); const open = ui['thg_' + key] ?? has; return `<details class="fold festfold thg" ${open ? 'open' : ''} data-fold="thg_${key}"><summary><span>${title} <span class="xs muted">(${ids.length})</span>${has ? ' <span class="xs thg-on">● aktiv</span>' : ''}</span>${I.chev}</summary><div class="body"><div class="themes">${ids.filter((id) => byId[id]).map((id) => thBtn(byId[id])).join('')}</div></div></details>`; };
+      return sec('design', 'Design', `<p class="xs muted" style="margin:0 0 4px">Aktuell: <b>${esc(themeName(ct))}</b></p>${THEME_GROUPS.map(folder).join('')}
+      <div class="mt">${sw('Kontenleiste automatisch wechseln', 'ampelWechsel', s.ampelWechsel !== false, 'Feierabend: Zeitkonto · MEA · Resturlaub → Urlaub gepl. · Urlaub in… · T-Zug. Aus = nur per Wischen.')}
       ${s.ampelWechsel !== false ? `<div class="switch"><span>Wechselintervall</span><div class="seg" style="width:auto">${[3, 5].map((v) => `<button data-act="ampSek" data-v="${v}" aria-pressed="${(Number(s.ampelSek) === 5 ? 5 : 3) === v}">${v} s</button>`).join('')}</div></div>` : ''}</div>`); })()}
     ${sec('arbeit', 'Arbeitszeit & Feiertage', `<div class="grid2"><div><label class="label">Wochenstunden</label><input class="field" data-set="arbeit.wochenstunden" value="${esc(deNum(s.arbeit.wochenstunden))}" inputmode="decimal"><div class="hint" id="tsoll">= ${D1(C.tagessoll(s))} Std./Tag</div></div><div></div>${fld('Brotzeit (min)', 'arbeit.brotzeit', s.arbeit.brotzeit, 'inputmode="numeric"')}${fld('Mittag (min)', 'arbeit.mittag', s.arbeit.mittag, 'inputmode="numeric"')}</div>
       <div class="mt"><label class="label">Bundesland (Feiertage)</label><select class="field" data-set="arbeit.land" data-struct="1">${Object.entries(C.LAENDER).map(([k, l]) => `<option value="${k}" ${s.arbeit.land === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -1677,7 +1688,7 @@
     ampSek: (t) => { S().ampelSek = Number(t.dataset.v); save(); render(); },
     themeBack: () => {
       // zurück direkt in die Design-Übersicht
-      const was = ui.tryTheme; ui.tryTheme = null; ui.setOpen = 'design'; if (FEST.includes(was)) ui.festOpen = true;
+      const was = ui.tryTheme; ui.tryTheme = null; ui.setOpen = 'design'; const g = THEME_GROUPS.find((x) => x[2].includes(was)); if (g) ui['thg_' + g[0]] = true;
       setTab('einstellungen');
       setTimeout(() => { const el = document.querySelector('details[data-sec="design"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
     },
