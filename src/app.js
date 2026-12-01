@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.26', '01.12.2026', ['„Als App installieren“ mit Bildern für iPhone & Android, per Link teilbar', 'Problem melden & Spenden dezent unten rechts', 'Startbildschirm wieder mit Ladebalken']],
     ['2.25', '01.12.2026', ['Neu: Erste Schritte – geführte Einrichtung', 'Menüpunkt „Erste Schritte & Hilfe“ (Walkthrough, Demo, Als App speichern)', 'Probleme & Wünsche melden, freiwillige Spende per PayPal', 'Kurzarbeit ohne Monatsauswahl; Mehrarbeit danach automatisch 3 Monate nur Zuschläge', 'Vergangene Sonderzahlung löschen – bleibt im Gehalt', 'FZA/T-Zug nur ganze Tage', 'Gehalt: Mehrarbeit-Details übersichtlicher', 'Splash: by Dani S.']],
     ['2.24', '01.12.2026', ['Designs in Ordnern sortiert (Klassisch, Rennsport, Bunt, Arbeit & Sport, Feiertage)', 'Kontenleiste: „Urlaub gepl.“ und „Urlaub in…“ mit pastellgelbem Punkt']],
     ['2.23', '01.12.2026', ['Kontenleiste läuft immer nach rechts durch, ohne Hüpfen', 'Wechselintervall 3 oder 5 s (unter den Designs)', '„Nächster Urlaub“ in T']],
@@ -427,20 +428,52 @@
       const bk = el.querySelector('#wzBack'); if (bk) bk.addEventListener('click', () => go(i - 1));
     });
   }
-  /** Zum Home-Bildschirm hinzufügen (iOS / Android) */
-  function homeAnleitung() {
-    sheet(`<h3>📲 Toki als App auf den Home-Bildschirm</h3>
-      <p class="small">Toki läuft im Browser – mit einem Symbol auf dem Home-Bildschirm startet es aber wie eine richtige App: Vollbild, ohne Adressleiste.</p>
-      <h4 style="margin:14px 0 6px"> iPhone / iPad (Safari)</h4>
-      <ol class="small steps"><li>Toki in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben ⬆).</li><li>Runterscrollen → <b>„Zum Home-Bildschirm“</b>.</li><li>Name „Toki“ lassen → <b>Hinzufügen</b>.</li></ol>
-      <h4 style="margin:14px 0 6px">🤖 Android (Chrome)</h4>
-      <ol class="small steps"><li>Toki in <b>Chrome</b> öffnen.</li><li>Oben rechts auf <b>⋮</b> tippen.</li><li><b>„Zum Startbildschirm hinzufügen“</b> bzw. <b>„App installieren“</b> wählen.</li><li>Mit <b>Hinzufügen</b> bestätigen.</li></ol>
-      <p class="xs muted mt-s">Deine Daten bleiben dabei auf dem Gerät – das Symbol ist nur eine Abkürzung.</p>
-      <button class="btn mt" data-act="close">Alles klar</button>`);
+  /** Zum Home-Bildschirm hinzufügen (iOS / Android) – bebildert, auch direkt per Link teilbar (…/Toki/#installieren) */
+  const INSTALL_URL = 'https://sirchi88.github.io/Toki/#installieren';
+  const ICON = (x, y, sz) => `<g transform="translate(${x} ${y})"><rect width="${sz}" height="${sz}" rx="${sz * 0.22}" fill="#2fae78"/><rect y="${sz / 2}" width="${sz}" height="${sz / 2}" rx="${sz * 0.22}" fill="#1d7650"/><rect y="${sz * 0.4}" width="${sz}" height="${sz * 0.2}" fill="#1d7650" opacity=".5"/><path d="M${sz * 0.22} ${sz * 0.2}H${sz * 0.78}V${sz * 0.36}H${sz * 0.58}V${sz * 0.8}H${sz * 0.42}V${sz * 0.36}H${sz * 0.22}Z" fill="#1d2025"/></g>`;
+  const RING = (x, y, w, h, r = 10) => `<rect class="gd-hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="#ff3b6b" stroke-width="3"/>`;
+  const FINGER = (x, y) => `<g class="gd-tap" transform="translate(${x} ${y})"><circle r="11" fill="#ff3b6b" opacity=".25"/><circle r="6" fill="#ff3b6b"/></g>`;
+  const PHONE = (inner) => `<svg viewBox="0 0 180 300" class="gd-ph" aria-hidden="true"><rect x="2" y="2" width="176" height="296" rx="26" fill="#0d0e11" stroke="#3a3d45" stroke-width="2"/><rect x="10" y="10" width="160" height="280" rx="19" fill="#f4f5f7"/><rect x="66" y="14" width="48" height="10" rx="5" fill="#0d0e11"/>${inner}</svg>`;
+  const APPSCREEN = `<rect x="10" y="30" width="160" height="200" fill="#17181c"/>${ICON(20, 44, 18)}<text x="44" y="58" fill="#e9e9ea" font-size="11" font-weight="700" letter-spacing="2">TOKI</text>${[0, 1, 2].map((i) => `<rect x="${20 + i * 48}" y="74" width="44" height="26" rx="6" fill="#26282e"/>`).join('')}<rect x="20" y="108" width="140" height="70" rx="10" fill="#26282e"/><rect x="20" y="186" width="140" height="34" rx="10" fill="#2fae78" opacity=".85"/>`;
+  const G = {
+    ios: [
+      ['Öffne Toki in <b>Safari</b>', 'Das blaue Kompass-Symbol. Oben bzw. unten steht die Adresse <b>sirchi88.github.io/Toki</b>.', PHONE(`${APPSCREEN}<rect x="10" y="230" width="160" height="60" fill="#e9eaee"/><rect x="24" y="238" width="132" height="18" rx="9" fill="#fff"/><text x="90" y="251" text-anchor="middle" font-size="8.5" fill="#333">sirchi88.github.io/Toki</text>${RING(21, 235, 138, 24, 12)}<g fill="#2f7cf6"><path d="M40 270l-5 5 5 5" stroke="#2f7cf6" stroke-width="2" fill="none"/><path d="M60 270l5 5-5 5" stroke="#9aa" stroke-width="2" fill="none"/></g><g transform="translate(90 266)" stroke="#2f7cf6" stroke-width="2" fill="none"><path d="M-5 4v5h10v-5"/><path d="M0 -4v9M-3.5 -1L0 -4.5 3.5 -1"/></g><rect x="114" y="266" width="10" height="12" rx="2" fill="none" stroke="#2f7cf6" stroke-width="2"/><circle cx="145" cy="272" r="1.6" fill="#2f7cf6"/><circle cx="150" cy="272" r="1.6" fill="#2f7cf6"/><circle cx="140" cy="272" r="1.6" fill="#2f7cf6"/>`)],
+      ['Tippe auf <b>Teilen</b>', 'Das Viereck mit dem Pfeil nach oben, unten in der Mitte. <br><small>Kein Teilen-Symbol zu sehen? Erst auf <b>···</b> unten rechts tippen, dann auf <b>Teilen</b>.</small>', PHONE(`${APPSCREEN}<rect x="10" y="230" width="160" height="60" fill="#e9eaee"/><rect x="24" y="238" width="132" height="18" rx="9" fill="#fff"/><text x="90" y="251" text-anchor="middle" font-size="8.5" fill="#333">sirchi88.github.io/Toki</text><g transform="translate(90 271)" stroke="#2f7cf6" stroke-width="2.2" fill="none"><path d="M-6 3v7h12v-7"/><path d="M0 -6v11M-4 -2L0 -6 4 -2"/></g>${RING(74, 258, 32, 28, 9)}${FINGER(100, 280)}<circle cx="145" cy="272" r="1.6" fill="#2f7cf6"/><circle cx="150" cy="272" r="1.6" fill="#2f7cf6"/><circle cx="140" cy="272" r="1.6" fill="#2f7cf6"/>`)],
+      ['Wähle <b>„Zum Home-Bildschirm“</b>', 'Im Menü etwas nach unten wischen, bis du den Eintrag mit dem <b>⊞ Plus-Symbol</b> siehst.', PHONE(`<rect x="10" y="30" width="160" height="70" fill="#17181c" opacity=".5"/><rect x="10" y="90" width="160" height="200" rx="16" fill="#fff"/>${ICON(22, 102, 22)}<text x="52" y="112" font-size="9" font-weight="700" fill="#111">Toki</text><text x="52" y="123" font-size="7.5" fill="#888">sirchi88.github.io</text>${['Kopieren', 'Zur Leseliste', 'Lesezeichen hinzufügen', 'Zum Home-Bildschirm', 'Auf Seite suchen'].map((t, i) => `<rect x="20" y="${138 + i * 28}" width="140" height="24" rx="7" fill="${i === 3 ? '#fff' : '#f1f2f4'}"/><text x="28" y="${154 + i * 28}" font-size="8.5" fill="#111" font-weight="${i === 3 ? 700 : 400}">${t}</text>${i === 3 ? '<rect x="142" y="226" width="10" height="10" rx="2" fill="none" stroke="#111" stroke-width="1.3"/><path d="M147 228v6M144 231h6" stroke="#111" stroke-width="1.3"/>' : ''}`).join('')}${RING(17, 219, 146, 30, 9)}${FINGER(130, 236)}`)],
+      ['Oben rechts auf <b>„Hinzufügen“</b>', 'Den Namen „Toki“ kannst du so lassen.', PHONE(`<rect x="10" y="30" width="160" height="260" fill="#f4f5f7"/><text x="22" y="48" font-size="8.5" fill="#2f7cf6">Abbrechen</text><text x="90" y="48" text-anchor="middle" font-size="9" font-weight="700" fill="#111">Zum Home-Bildschirm</text><text x="158" y="48" text-anchor="end" font-size="9" font-weight="700" fill="#2f7cf6">Hinzufügen</text>${RING(116, 36, 48, 18, 8)}${FINGER(150, 52)}<rect x="20" y="66" width="140" height="56" rx="10" fill="#fff"/>${ICON(28, 74, 38)}<text x="76" y="92" font-size="10" fill="#111">Toki</text><line x1="76" y1="97" x2="150" y2="97" stroke="#ddd"/><text x="76" y="110" font-size="7" fill="#999">sirchi88.github.io/Toki</text>`)],
+      ['Fertig! 🎉', 'Toki liegt jetzt auf deinem Home-Bildschirm und startet wie eine App – im Vollbild, ohne Adressleiste.', PHONE(`<rect x="10" y="10" width="160" height="280" rx="19" fill="url(#gdBg)"/><defs><linearGradient id="gdBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7cfa"/><stop offset="1" stop-color="#c86dd7"/></linearGradient></defs>${Array.from({ length: 12 }, (_, i) => (i === 6 ? ICON(26 + (i % 4) * 34, 40 + Math.floor(i / 4) * 44, 26) : `<rect x="${26 + (i % 4) * 34}" y="${40 + Math.floor(i / 4) * 44}" width="26" height="26" rx="6" fill="#fff" opacity=".35"/>`)).join('')}<text x="${26 + 2 * 34 + 13}" y="${40 + 44 + 36}" text-anchor="middle" font-size="7" fill="#fff">Toki</text>${RING(90, 80, 34, 44, 9)}`)],
+    ],
+    android: [
+      ['Öffne Toki in <b>Chrome</b>', 'Die Adresse lautet <b>sirchi88.github.io/Toki</b>.', PHONE(`<rect x="10" y="30" width="160" height="26" fill="#fff"/><rect x="18" y="35" width="128" height="16" rx="8" fill="#eef0f3"/><text x="82" y="46" text-anchor="middle" font-size="8" fill="#333">sirchi88.github.io/Toki</text>${RING(15, 32, 134, 22, 11)}<circle cx="160" cy="38" r="1.6" fill="#555"/><circle cx="160" cy="43" r="1.6" fill="#555"/><circle cx="160" cy="48" r="1.6" fill="#555"/><g transform="translate(0 26)">${APPSCREEN}</g>`)],
+      ['Tippe oben rechts auf <b>⋮</b>', 'Die drei Punkte neben der Adresse öffnen das Menü.', PHONE(`<rect x="10" y="30" width="160" height="26" fill="#fff"/><rect x="18" y="35" width="128" height="16" rx="8" fill="#eef0f3"/><text x="82" y="46" text-anchor="middle" font-size="8" fill="#333">sirchi88.github.io/Toki</text><circle cx="160" cy="37" r="2" fill="#333"/><circle cx="160" cy="43" r="2" fill="#333"/><circle cx="160" cy="49" r="2" fill="#333"/>${RING(150, 31, 20, 24, 8)}${FINGER(164, 52)}<g transform="translate(0 26)">${APPSCREEN}</g>`)],
+      ['Wähle <b>„Zum Startbildschirm hinzufügen“</b>', 'Je nach Handy heißt der Eintrag auch <b>„App installieren“</b>.', PHONE(`<g transform="translate(0 26)">${APPSCREEN}</g><rect x="64" y="34" width="104" height="176" rx="8" fill="#fff" stroke="#ddd"/>${['Neuer Tab', 'Verlauf', 'Downloads', 'Lesezeichen', 'Teilen …', 'Zum Startbildschirm hinzufügen', 'Einstellungen'].map((t, i) => `<text x="72" y="${54 + i * 22}" font-size="${i === 5 ? 7 : 7.5}" font-weight="${i === 5 ? 700 : 400}" fill="#111">${i === 5 ? '<tspan x="72">Zum Startbildschirm</tspan><tspan x="72" dy="8">hinzufügen</tspan>' : t}</text>`).join('')}${RING(66, 156, 100, 28, 7)}${FINGER(140, 178)}`)],
+      ['Mit <b>„Hinzufügen“</b> bestätigen', 'Evtl. fragt das Handy noch einmal nach – einfach bestätigen.', PHONE(`<rect x="10" y="30" width="160" height="260" fill="#17181c" opacity=".55"/><rect x="22" y="100" width="136" height="96" rx="14" fill="#fff"/><text x="34" y="120" font-size="8.5" font-weight="700" fill="#111">Zum Startbildschirm</text>${ICON(34, 130, 26)}<text x="68" y="147" font-size="9" fill="#111">Toki</text><text x="104" y="184" font-size="8.5" fill="#1a73e8">Abbrechen</text><text x="150" y="184" text-anchor="end" font-size="8.5" font-weight="700" fill="#1a73e8">Hinzufügen</text>${RING(104, 172, 52, 18, 7)}${FINGER(140, 188)}`)],
+      ['Fertig! 🎉', 'Toki ist jetzt auf deinem Startbildschirm und öffnet sich wie eine App.', PHONE(`<rect x="10" y="10" width="160" height="280" rx="19" fill="#1f3b33"/>${Array.from({ length: 12 }, (_, i) => (i === 5 ? ICON(26 + (i % 4) * 34, 40 + Math.floor(i / 4) * 44, 26) : `<circle cx="${39 + (i % 4) * 34}" cy="${53 + Math.floor(i / 4) * 44}" r="13" fill="#fff" opacity=".3"/>`)).join('')}<text x="${26 + 34 + 13}" y="${40 + 44 + 36}" text-anchor="middle" font-size="7" fill="#fff">Toki</text>${RING(56, 80, 34, 44, 9)}`)],
+    ],
+  };
+  function homeAnleitung(pf) {
+    pf = pf || ui.gdPf || (/android/i.test(navigator.userAgent) ? 'android' : 'ios');
+    ui.gdPf = pf;
+    sheet(`<h3>📲 Toki als App installieren</h3>
+      <p class="small" style="margin-top:0">Dauert 20 Sekunden – danach startet Toki wie eine richtige App.</p>
+      <div class="seg mt-s"><button data-gd="ios" aria-pressed="${pf === 'ios'}"> iPhone</button><button data-gd="android" aria-pressed="${pf === 'android'}">🤖 Android</button></div>
+      <div class="gd-steps">${G[pf].map(([t, x, img], i) => `<div class="gd-step"><div class="gd-img">${img}</div><div class="gd-txt"><span class="gd-n">${i + 1}</span><span class="gd-t">${t}</span><p>${x}</p></div></div>`).join('')}</div>
+      <p class="xs muted">Deine Daten bleiben auf dem Gerät – das Symbol ist nur eine Abkürzung zu Toki.</p>
+      <div class="grid2 mt"><button class="btn ghost" id="gdShare">🔗 Anleitung teilen</button><button class="btn" data-act="close">Alles klar</button></div>`, (el) => {
+      el.querySelectorAll('[data-gd]').forEach((b) => b.addEventListener('click', () => homeAnleitung(b.dataset.gd)));
+      el.querySelector('#gdShare').addEventListener('click', anleitungTeilen);
+    });
+  }
+  /** Link verschicken, der Toki direkt mit dieser Anleitung öffnet */
+  async function anleitungTeilen() {
+    const text = 'So installierst du Toki als App auf deinem Handy – einfach den Link öffnen und den Bildern folgen:';
+    try { if (navigator.share) { await navigator.share({ title: 'Toki als App installieren', text, url: INSTALL_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(`${text} ${INSTALL_URL}`); toast('✓ Link kopiert – jetzt einfach verschicken', 2600, 'ok'); }
+    catch { sheet(`<h3>Link zur Anleitung</h3><p class="small">Einfach kopieren und verschicken:</p><input class="field" readonly value="${INSTALL_URL}" onclick="this.select()"><button class="btn mt" data-act="close">OK</button>`); }
   }
   /** Referenznummer für Rückmeldungen, z. B. TK-261201-4F7Q */
   const refNr = () => `TK-${today.slice(2, 4)}${today.slice(5, 7)}${today.slice(8, 10)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-  const SPENDE_URL = 'https://www.paypal.com/donate/?business=sirchdani%40gmail.com&no_recurring=0&item_name=Toki%20%E2%80%93%20danke%21&currency_code=EUR';
+  const SPENDE_URL = 'https://www.paypal.me/sirchdani';
 
   // ---------- Walkthrough (läuft im Demo-Modus über die echte App) ----------
   const WALK = [
@@ -1620,15 +1653,10 @@
         <button class="helpbtn" data-act="erste"><span>🧭</span><b>Erste Schritte</b><small>Alle wichtigen Einstellungen geführt einrichten</small></button>
         <button class="helpbtn" data-act="walk"><span>👀</span><b>Walkthrough</b><small>Kurze Tour durch alle Reiter (mit Demo-Daten)</small></button>
         ${demo ? '' : '<button class="helpbtn" data-act="demoLogin"><span>🎬</span><b>Demo-Modus</b><small>Toki mit erfundenen Daten ausprobieren</small></button>'}
-        <button class="helpbtn" data-act="homeAnl"><span>📲</span><b>Als App speichern</b><small>Auf den Home-Bildschirm – iPhone & Android</small></button>
+        <button class="helpbtn" data-act="homeAnl"><span>📲</span><b>Als App installieren</b><small>Bebilderte Anleitung – auch zum Weiterschicken</small></button>
       </div>`)}
     ${demo ? '<button class="btn danger big mt" data-act="demoExit">🎬 Demo-Modus verlassen</button>' : ''}
-    <div class="card supportcard mt">
-      <button class="btn soft" data-act="feedback">✉️ Probleme & Wünsche melden</button>
-      <a class="btn paypal mt-s" href="${SPENDE_URL}" target="_blank" rel="noopener">💛 Gefällt dir Toki? Spenden via PayPal</a>
-      <p class="xs muted" style="text-align:center;margin:8px 0 0">Toki bleibt für immer kostenlos – ich schwöre! 🤣 Eine Spende ist komplett freiwillig.</p>
-    </div>
-    <p class="xs muted onbg" style="text-align:center">Toki · Feierabend, Mehrarbeit & Urlaub · v${RELEASES[0][0]}</p>`;
+    <div class="supportrow"><span class="xs muted onbg">Toki · v${RELEASES[0][0]}</span><span class="sr-links"><button class="srlink" data-act="feedback">✉️ Problem melden</button><a class="srlink" href="${SPENDE_URL}" target="_blank" rel="noopener" title="Toki ist und bleibt kostenlos – Spende freiwillig">💛 Spenden</a></span></div>`;
   }
 
   // ---------- Render ----------
@@ -2000,6 +2028,9 @@
   if (login) ui.setOpen = 'konto';
   const h0 = location.hash.slice(1);
   if (TABS.some((x) => x[0] === h0)) ui.tab = h0;
+  // Geteilter Link „…/Toki/#installieren“: Anleitung direkt zeigen; Hash entfernen, damit das Home-Symbol auf die normale App zeigt
+  const zeigeInstall = h0 === 'installieren';
+  if (zeigeInstall) { try { history.replaceState(null, '', location.pathname + location.search); } catch {} try { localStorage.setItem('toki-start-angeboten', '1'); } catch {} setTimeout(() => homeAnleitung(), 700); }
   loadDate(today);
   render(false);
   Ablage.init().then(() => { if (Ablage.count()) render(); });
