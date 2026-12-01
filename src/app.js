@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.19', '01.12.2026', ['Mehrarbeit wieder voll (Grundvergütung + Zuschläge) inkl. Netto', 'Zeitkonto wird zum Monatsende auf maximal 35 h gekürzt']],
     ['2.18', '01.12.2026', ['Gehalt: Toki lernt nicht mehr aus Abrechnungen (nur noch Vergleich) – Netto wieder wie vorher', 'Zeitkonto: Tage bis zum Stichtag des Stands werden nie doppelt abgezogen', 'Monatswechsel in der Woche: ZK-Tage und Plus werden je Monat getrennt verrechnet']],
     ['2.17', '30.11.2026', ['Gehalt „Auszahlung“: Abrechnungs-Netto = Abschlag des Monats + Restzahlung des Vormonats', '„Nur Zuschläge“ wird zurückgesetzt, wenn eine Abrechnung die Mehrarbeit wieder voll zahlt', '„Lohnt sich Mehrarbeit?“ mit Lern-Korrektur repariert']],
     ['2.16', '30.11.2026', ['Abrechnungs-Kontrolle korrigiert: Mehrarbeit wird mit dem Abrechnungsmonat verglichen (nicht mit dem Vormonat)']],
@@ -39,7 +40,10 @@
     const settings = C.merge(C.defaults(), d.settings || {});
     if (!THEME_IDS.includes(settings.theme)) settings.theme = 'standard';
     const absences = (d.absences || []).map((a) => (a.created ? a : { ...a, created: Date.now() }));
-    return { meta: d.meta || {}, settings, entries: d.entries || {}, absences, kontingent: d.kontingent || {}, nach: d.nach || [], pref: d.pref || {}, abrechnungen: d.abrechnungen || {}, nachweise: d.nachweise || {} };
+    const meta = d.meta || {};
+    // Einmalig: „nur Zuschläge“ kam aus dem Lernen aus Abrechnungen (abgeschafft) → Mehrarbeit wieder voll rechnen
+    if (!meta.nurZReset) { settings.lohn.mehrNurZuschlag = false; meta.nurZReset = 1; }
+    return { meta, settings, entries: d.entries || {}, absences, kontingent: d.kontingent || {}, nach: d.nach || [], pref: d.pref || {}, abrechnungen: d.abrechnungen || {}, nachweise: d.nachweise || {} };
   };
   const THEMES = [
     ['dark', 'Dark', 'linear-gradient(135deg,#2a2c31 0 50%,#1b1c20 50%)'],

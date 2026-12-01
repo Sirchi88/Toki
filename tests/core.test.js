@@ -83,6 +83,16 @@ test('Monatswechsel in der Woche: ZK-Tag Ende November wird nicht mit Dezember-P
   assert.strictEqual(Math.round(c.zk * 100) / 100, 0); // 7 − 7 (ZK-Tag 30.11.) genau einmal
 });
 
+test('Zeitkonto wird zum Monatsende auf 35 h gekürzt', () => {
+  const S = base(); S.zk.stand = 34; S.zk.datum = '2026-11-15';
+  const st = { settings: S, entries: {}, absences: [], kontingent: {}, nach: [] };
+  for (const d of ['2026-11-23', '2026-11-24']) st.entries[d] = ent('07:00', '16:45'); // +4 h → 38 h
+  st.entries['2026-12-01'] = ent('07:00', '16:45'); // +2 h im Dezember
+  const c = C.compute(st, '2026-12-02');
+  assert.strictEqual(Math.round(c.zk * 100) / 100, 37); // Ende Nov 38 → 35, dann +2
+  assert.strictEqual(c.weekMap.get('2026-11-30').zkCut, 3); // gekürzt am 30.11.
+});
+
 test('Feiertage Bayern 2026 (Ostern 05.04.)', () => {
   const h = C.holidays(2026, { land: 'BY', mariae: true });
   assert.strictEqual(C.easter(2026), '2026-04-05');
