@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.20', '01.12.2026', ['Neue Designs: Racing Green und Creative Studio', 'Design-Probe: „Zurück“ führt direkt in die Design-Übersicht']],
     ['2.19', '01.12.2026', ['Mehrarbeit wieder voll (Grundvergütung + Zuschläge) inkl. Netto', 'Zeitkonto wird zum Monatsende auf maximal 35 h gekürzt']],
     ['2.18', '01.12.2026', ['Gehalt: Toki lernt nicht mehr aus Abrechnungen (nur noch Vergleich) – Netto wieder wie vorher', 'Zeitkonto: Tage bis zum Stichtag des Stands werden nie doppelt abgezogen', 'Monatswechsel in der Woche: ZK-Tage und Plus werden je Monat getrennt verrechnet']],
     ['2.17', '30.11.2026', ['Gehalt „Auszahlung“: Abrechnungs-Netto = Abschlag des Monats + Restzahlung des Vormonats', '„Nur Zuschläge“ wird zurückgesetzt, wenn eine Abrechnung die Mehrarbeit wieder voll zahlt', '„Lohnt sich Mehrarbeit?“ mit Lern-Korrektur repariert']],
@@ -61,6 +62,8 @@
     ['schrank', 'Schaltschrank', 'linear-gradient(#d6d9d5,#cfd2cf)'],
     ['xmas', 'Weihnachten', 'linear-gradient(#0e1a3d,#3c5a8f)'],
     ['noel', 'Goldene Weihnacht', 'radial-gradient(90% 60% at 50% 0,rgb(212 175 95/.35),transparent 60%),linear-gradient(#0b2419,#04100b)'],
+    ['racing', 'Racing Green', 'radial-gradient(40% 90% at 78% 40%,rgb(179 18 30/.75),transparent 70%),linear-gradient(#0b2a1c,#171717)'],
+    ['studio', 'Creative Studio', 'radial-gradient(circle at 70% 80%,#8b3dff 0 22%,transparent 23%),#f6d906'],
     ['fryer', 'Airfryer', 'repeating-linear-gradient(0deg,#f8e2b5 0 14px,#f1d49c 14px 16px)'],
     ['pop', 'Bold Pop', 'linear-gradient(135deg,#fff1cf 0 60%,#ffe36e 60%)'],
     ['doodle', 'Doodle', 'repeating-linear-gradient(#fbf8ef 0 9px,#dbe6f5 9px 10px)'],
@@ -1630,7 +1633,12 @@
       });
     },
     themeKeep: () => { S().theme = ui.tryTheme; ui.tryTheme = null; save(); render(); toast('✓ Als Standard-Design gemerkt', 2000, 'ok'); },
-    themeBack: () => { ui.tryTheme = null; render(); },
+    themeBack: () => {
+      // zurück direkt in die Design-Übersicht
+      const was = ui.tryTheme; ui.tryTheme = null; ui.setOpen = 'design'; if (FEST.includes(was)) ui.festOpen = true;
+      setTab('einstellungen');
+      setTimeout(() => { const el = document.querySelector('details[data-sec="design"]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+    },
     secClose: (t) => { ui.setOpen = null; render(); const el = document.querySelector(`details[data-sec="${t.dataset.sec}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
     setYear: (t) => { ui.setYear = Number(t.dataset.y); render(); },
     steuerOk: () => { S().steuer.geprueft = true; save(); render(); },
