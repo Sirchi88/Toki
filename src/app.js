@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.21', '01.12.2026', ['Neue Designs: Giftlimette, Editorial, Spritzig, Rennsport-Gelb', 'Toki-Logo passt sich jedem Design farblich an', 'Designs Standard, Schwarz/Weiß, Blau, Grün und Rot-Weiß Arena entfernt']],
     ['2.20', '01.12.2026', ['Neue Designs: Racing Green und Creative Studio', 'Design-Probe: „Zurück“ führt direkt in die Design-Übersicht']],
     ['2.19', '01.12.2026', ['Mehrarbeit wieder voll (Grundvergütung + Zuschläge) inkl. Netto', 'Zeitkonto wird zum Monatsende auf maximal 35 h gekürzt']],
     ['2.18', '01.12.2026', ['Gehalt: Toki lernt nicht mehr aus Abrechnungen (nur noch Vergleich) – Netto wieder wie vorher', 'Zeitkonto: Tage bis zum Stichtag des Stands werden nie doppelt abgezogen', 'Monatswechsel in der Woche: ZK-Tage und Plus werden je Monat getrennt verrechnet']],
@@ -39,7 +40,7 @@
   // ---------- Speicher ----------
   const norm = (d) => {
     const settings = C.merge(C.defaults(), d.settings || {});
-    if (!THEME_IDS.includes(settings.theme)) settings.theme = 'standard';
+    if (!THEME_IDS.includes(settings.theme)) settings.theme = 'dark';
     const absences = (d.absences || []).map((a) => (a.created ? a : { ...a, created: Date.now() }));
     const meta = d.meta || {};
     // Einmalig: „nur Zuschläge“ kam aus dem Lernen aus Abrechnungen (abgeschafft) → Mehrarbeit wieder voll rechnen
@@ -51,17 +52,16 @@
     ['light', 'Light Mode', 'linear-gradient(135deg,#ffffff 0 55%,#2fae78 55%)'],
     ['gold', 'Premium Gold', 'linear-gradient(135deg,#151516 0 55%,#d4af5f 55% 70%,#151516 70%)'],
     ['eco', 'Natur & Eco', 'radial-gradient(circle at 85% 10%,#a9b99a 0 28%,transparent 29%),radial-gradient(circle at 5% 100%,#7b5d43 0 30%,transparent 31%),#ebe2ce'],
-    ['standard', 'Standard', 'linear-gradient(135deg,oklch(55% .15 45) 0 50%,oklch(97% .015 80) 50%)'],
-    ['sw', 'Schwarz/Weiß', 'linear-gradient(135deg,#111 0 50%,#fff 50%)'],
-    ['blau', 'Blau', 'linear-gradient(135deg,oklch(50% .18 255) 0 50%,oklch(98% .01 250) 50%)'],
-    ['gruen', 'Grün', 'linear-gradient(135deg,oklch(52% .14 150) 0 50%,oklch(98% .015 150) 50%)'],
-    ['arena', 'Rot-Weiß Arena', 'radial-gradient(120% 90% at 50% 120%,#e2233a 0 45%,transparent 46%),linear-gradient(#2a3a72,#0a0f24)'],
     ['neon', 'Neon City', 'radial-gradient(circle at 50% 75%,#ffcf5a 0 14%,transparent 15%),linear-gradient(#1a0b3a,#7a1d7a 60%,#ff6a3d)'],
     ['dorf', 'Auswechselspieler', 'linear-gradient(#8fd0ff 0 55%,#3f9b4b 55%)'],
     ['werk', 'Werkhalle', 'linear-gradient(#1b222c,#39434f 70%,#20252c 70%)'],
     ['schrank', 'Schaltschrank', 'linear-gradient(#d6d9d5,#cfd2cf)'],
     ['xmas', 'Weihnachten', 'linear-gradient(#0e1a3d,#3c5a8f)'],
     ['noel', 'Goldene Weihnacht', 'radial-gradient(90% 60% at 50% 0,rgb(212 175 95/.35),transparent 60%),linear-gradient(#0b2419,#04100b)'],
+    ['limette', 'Giftlimette', 'radial-gradient(circle at 78% 70%,#d4ff1a 0 16%,transparent 17%),linear-gradient(135deg,#9a9d9b,#838684)'],
+    ['editorial', 'Editorial', 'linear-gradient(90deg,#fdfdfd 0 58%,#060606 58% 59%,#fdfdfd 59% 79%,#060606 79% 80%,#fdfdfd 80%),#fdfdfd'],
+    ['spritz', 'Spritzig', 'radial-gradient(120% 40% at 50% 110%,#fbf3e4 0 50%,transparent 51%),radial-gradient(circle at 80% 30%,#dff051 0 14%,transparent 15%),#fd5208'],
+    ['drift', 'Rennsport-Gelb', 'linear-gradient(170deg,transparent 0 30%,#ffd21a 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
     ['racing', 'Racing Green', 'radial-gradient(40% 90% at 78% 40%,rgb(179 18 30/.75),transparent 70%),linear-gradient(#0b2a1c,#171717)'],
     ['studio', 'Creative Studio', 'radial-gradient(circle at 70% 80%,#8b3dff 0 22%,transparent 23%),#f6d906'],
     ['fryer', 'Airfryer', 'repeating-linear-gradient(0deg,#f8e2b5 0 14px,#f1d49c 14px 16px)'],
@@ -74,6 +74,8 @@
   /** Designs im Unterordner „Feiertage“ */
   const FEST = ['xmas', 'noel', 'lebkuchen', 'markt', 'nordpol'];
   const THEME_IDS = THEMES.map((t) => t[0]);
+  /** Toki-Logo als Inline-SVG: Farben kommen je Design aus --logo-a/--logo-b (Kachel) und --logo-t (T) */
+  const LOGO_SVG = '<svg class="logo" viewBox="15 3 90 88" aria-hidden="true"><defs><linearGradient id="logoShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><rect x="19" y="6" width="82" height="80" rx="15" style="fill:var(--logo-a)"/><rect x="19" y="46" width="82" height="40" rx="15" style="fill:var(--logo-b)"/><rect x="19" y="40" width="82" height="20" style="fill:var(--logo-b);opacity:.5"/><rect x="19" y="6" width="82" height="80" rx="15" fill="url(#logoShade)"/><path d="M37.5 21H80.5V34H65.5V69H52.5V34H37.5Z" style="fill:var(--logo-t)"/></svg>';
   const themeName = (id) => (THEMES.find((x) => x[0] === id) || [])[1] || id;
   // Demo-Modus: erfundene Daten unter eigenem Schlüssel, echte Daten bleiben unberührt, kein Sync
   const DEMO_KEY = 'toki-demo';
@@ -1473,7 +1475,7 @@
     document.body.dataset.theme = curTheme();
     const page = { feierabend: pageFeierabend, mehrarbeit: pageMehrarbeit, urlaub: pageUrlaub, netto: pageNetto, einstellungen: pageSettings }[ui.tab] || pageFeierabend;
     const onSet = ui.tab === 'einstellungen';
-    root.innerHTML = `${demo ? '<div class="demobar">🎬 DEMO-MODUS · erfundene Daten <button data-act="demoExit">Beenden</button></div>' : ''}${ui.tryTheme ? `<div class="trybar"><span>🎨 Probe: ${esc(themeName(ui.tryTheme))}</span><span class="bb"><button data-act="themeBack">Zurück</button><button class="go" data-act="themeKeep">Als Standard</button></span></div>` : ''}<div class="top"><div class="brand"><img src="${LOGO}" alt=""><span>TOKI</span></div><button class="iconbtn gearbtn ${onSet ? 'on' : ''}" data-act="tab" data-tab="${onSet ? ui.lastTab || 'feierabend' : 'einstellungen'}" title="${onSet ? 'Einstellungen schließen' : 'Einstellungen'}" aria-label="Einstellungen">${onSet ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' : I.gear}</button></div><div class="page page-${ui.tab}">${page()}</div>`;
+    root.innerHTML = `${demo ? '<div class="demobar">🎬 DEMO-MODUS · erfundene Daten <button data-act="demoExit">Beenden</button></div>' : ''}${ui.tryTheme ? `<div class="trybar"><span>🎨 Probe: ${esc(themeName(ui.tryTheme))}</span><span class="bb"><button data-act="themeBack">Zurück</button><button class="go" data-act="themeKeep">Als Standard</button></span></div>` : ''}<div class="top"><div class="brand">${LOGO_SVG}<span>TOKI</span></div><button class="iconbtn gearbtn ${onSet ? 'on' : ''}" data-act="tab" data-tab="${onSet ? ui.lastTab || 'feierabend' : 'einstellungen'}" title="${onSet ? 'Einstellungen schließen' : 'Einstellungen'}" aria-label="Einstellungen">${onSet ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' : I.gear}</button></div><div class="page page-${ui.tab}">${page()}</div>`;
     document.getElementById('nav').innerHTML = `<div class="in">${NAV.map(([id, l, ic]) => `<button data-act="tab" data-tab="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></button>`).join('')}</div>`;
     if (keepScroll) window.scrollTo(0, y);
     applyTheme();
@@ -1669,7 +1671,7 @@
     closePreview();
     const name = themeName(curTheme());
     const pv = document.createElement('div'); pv.id = 'pv'; pv.className = 'pvwrap';
-    pv.innerHTML = `<div class="pvbar"><span>👁 Vorschau · <b>${esc(name)}</b></span><span class="xs">tippen zum Schließen</span></div><div class="pvframe"><div class="pvapp"><div class="top"><div class="brand"><img src="${LOGO}" alt=""><span>TOKI</span></div></div>${pageFeierabend()}</div></div>`;
+    pv.innerHTML = `<div class="pvbar"><span>👁 Vorschau · <b>${esc(name)}</b></span><span class="xs">tippen zum Schließen</span></div><div class="pvframe"><div class="pvapp"><div class="top"><div class="brand">${LOGO_SVG}<span>TOKI</span></div></div>${pageFeierabend()}</div></div>`;
     const fr = pv.querySelector('.pvframe');
     const fx = document.getElementById('fx');
     if (fx) { const c = fx.cloneNode(true); c.removeAttribute('id'); c.className = 'pvfx'; fr.prepend(c); }

@@ -51,7 +51,13 @@ const FX = (() => {
   @keyframes fx-beam{from{opacity:.55}to{opacity:.95}}
   .fx-drip{transform-origin:50% 0;animation:fx-drip 6s ease-in-out infinite alternate}
   @keyframes fx-drip{from{transform:scaleY(.85)}to{transform:scaleY(1.12)}}
-  @media (prefers-reduced-motion:reduce){.fx-bulb,.fx-bokeh,.fx-hang,.fx-beam,.fx-drip{animation:none}}
+  .fx-bub{position:absolute;bottom:-20px;border-radius:50%;border:2px solid rgb(255 255 255/.55);background:radial-gradient(circle at 30% 30%,rgb(255 255 255/.5),transparent 45%);animation:fx-bub linear infinite}
+  @keyframes fx-bub{to{transform:translateY(-110vh) translateX(12px)}}
+  .fx-smoke{position:absolute;border-radius:50%;background:radial-gradient(circle,rgb(200 200 200/.16),transparent 65%);filter:blur(10px);animation:fx-smoke 9s ease-in-out infinite alternate}
+  @keyframes fx-smoke{from{transform:translateX(-12px) scale(.95)}to{transform:translateX(18px) scale(1.12)}}
+  .fx-glow{animation:fx-glowp 4s ease-in-out infinite alternate}
+  @keyframes fx-glowp{from{opacity:.65}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.fx-bulb,.fx-bokeh,.fx-hang,.fx-beam,.fx-drip,.fx-bub,.fx-smoke,.fx-glow{animation:none}}
   .fx-pop{position:absolute;animation:fx-bob 7s ease-in-out infinite alternate}
   @keyframes fx-bob{from{translate:0 0;rotate:0deg}to{translate:0 14px;rotate:var(--r,6deg)}}
   .fx-buddy{animation:fx-hop 3.2s ease-in-out infinite}
@@ -397,6 +403,40 @@ const FX = (() => {
         <ellipse cx="80" cy="56" rx="70" ry="13" fill="#7a2ff0"/><ellipse cx="70" cy="52" rx="44" ry="6" fill="#a46bff" opacity=".7"/>
         <circle cx="168" cy="60" r="7" fill="#8b3dff"/><circle cx="186" cy="52" r="4" fill="#8b3dff"/><circle cx="12" cy="44" r="5" fill="#8b3dff"/></svg>`;
   }
+  // ---------- Giftlimette: Taubengrau mit Beton-Struktur, Limetten-Leuchten ----------
+  function limette(back) {
+    back.style.background = 'radial-gradient(80% 50% at 15% 0,rgb(255 255 255/.18),transparent 60%),linear-gradient(160deg,#959896,#838684 55%,#777a78)';
+    back.innerHTML = `<div style="position:absolute;inset:0;opacity:.35;background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%) 0 0/7px 7px,radial-gradient(1px 1px at 70% 60%,#000 50%,transparent 51%) 0 0/9px 9px"></div>
+      <div class="fx-glow" style="position:absolute;left:-10vw;bottom:calc(env(safe-area-inset-bottom) + 40px);width:70vw;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgb(212 255 26/.55),transparent);filter:blur(16px)"></div>
+      <div style="position:absolute;right:-30px;top:22vh;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgb(196 154 108/.55),transparent 70%);filter:blur(6px)"></div>`;
+  }
+  // ---------- Editorial: Magazin – Raster, Linien, Barcode ----------
+  function editorial(back) {
+    back.style.background = '#fdfdfd';
+    let bars = '';
+    for (let i = 0, x = 0; i < 34; i++) { const w = [1, 1, 2, 1, 3, 1, 2][i % 7]; bars += `<rect x="${x}" y="0" width="${w}" height="26" fill="#060606"/>`; x += w + [1, 2, 1, 2, 1][i % 5]; }
+    back.innerHTML = `<div style="position:absolute;top:0;bottom:0;right:max(10px,calc(50vw - 250px));width:min(30vw,150px);background:linear-gradient(90deg,#060606 0 1px,transparent 1px) 0 0/50% 100%,linear-gradient(#060606 0 1px,transparent 1px) 0 0/100% 90px;opacity:.07"></div>
+      <div style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);height:1px;background:#060606;opacity:.75"></div>
+      <div style="position:absolute;right:max(14px,calc(50vw - 240px));bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;opacity:.55"><svg viewBox="0 0 96 26" width="84" height="23">${bars}</svg><div style="font:600 7px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#060606">LIMITED EDITION</div></div>`;
+  }
+  // ---------- Spritzig: Mandarine, Bläschen, cremige Welle ----------
+  function spritz(back) {
+    back.style.background = 'radial-gradient(70% 40% at 90% 0,rgb(255 140 60/.6),transparent 60%),#fd5208';
+    let h = `<svg viewBox="0 0 400 120" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:16vh"><path d="M0 60 C80 10 150 110 240 60 S360 20 400 50 V120 H0Z" fill="#fbf3e4"/></svg>
+      <div style="position:absolute;right:-40px;top:16vh;width:150px;height:150px;border-radius:50%;background:#dff051;opacity:.9"></div>
+      <div style="position:absolute;left:-50px;top:46vh;width:110px;height:110px;border-radius:50%;background:#005a48;opacity:.85"></div>`;
+    for (let i = 0; i < 18; i++) { const sz = rnd(6, 20); h += `<i class="fx-bub" style="left:${rnd(0, 100)}%;width:${sz}px;height:${sz}px;animation-duration:${rnd(9, 18)}s;animation-delay:-${rnd(0, 18)}s"></i>`; }
+    back.innerHTML = h;
+  }
+  // ---------- Rennsport-Gelb: Mattschwarz, gelbe Deckenlichter, Rauch & nasser Boden ----------
+  function drift(back) {
+    back.style.background = 'radial-gradient(90% 40% at 50% 100%,rgb(255 210 26/.1),transparent 60%),linear-gradient(#1b1c1f,#141414 45%,#0e0e0f)';
+    let h = '';
+    for (const [l, t, w, r] of [[38, 5, 46, 'rotate(-6deg)'], [-6, 12, 38, 'rotate(-4deg)'], [56, 18, 40, 'rotate(-5deg)']]) h += `<div class="fx-glow" style="position:absolute;left:${l}vw;top:${t}vh;width:${w}vw;height:3px;border-radius:3px;transform:${r};background:linear-gradient(90deg,transparent,#ffd21a 30%,#fff3b0 50%,#ffd21a 70%,transparent);box-shadow:0 0 18px 3px rgb(255 210 26/.55)"></div>`;
+    for (let i = 0; i < 5; i++) h += `<div class="fx-smoke" style="left:${rnd(-20, 70)}vw;bottom:${rnd(0, 18)}vh;width:${rnd(160, 300)}px;height:${rnd(90, 160)}px;animation-delay:-${rnd(0, 9)}s"></div>`;
+    h += '<div style="position:absolute;left:0;right:0;bottom:0;height:22vh;background:repeating-linear-gradient(90deg,rgb(255 210 26/.05) 0 2px,transparent 2px 46px);mask:linear-gradient(transparent,#000);-webkit-mask:linear-gradient(transparent,#000)"></div>';
+    back.innerHTML = h;
+  }
   // ---------- Goldene Weihnacht: dunkel, edel, verspielt ----------
   const BAUBLE = (c1, c2, id) => `<svg viewBox="0 0 60 80"><defs><radialGradient id="bb${id}" cx="35%" cy="55%" r="65%"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="#1a0a06"/></radialGradient></defs>
     <rect x="23" y="10" width="14" height="9" rx="2" fill="#c9a14a"/><path d="M27 10 Q30 2 33 10" fill="none" stroke="#c9a14a" stroke-width="2"/>
@@ -500,6 +540,10 @@ const FX = (() => {
     else if (theme === 'eco') eco(back);
     else if (theme === 'gold') gold(back);
     else if (theme === 'racing') racing(back);
+    else if (theme === 'limette') limette(back);
+    else if (theme === 'editorial') editorial(back);
+    else if (theme === 'spritz') spritz(back);
+    else if (theme === 'drift') drift(back);
     else if (theme === 'studio') studio(back);
     else if (theme === 'doodle') doodle(back, front);
     else if (theme === 'werk') werkhalle(back);
@@ -520,6 +564,10 @@ const FX = (() => {
     nordpol: '<div style="position:absolute;inset:8px;border-radius:10px;border:4px solid transparent;background:linear-gradient(#141b24,#141b24) padding-box,repeating-linear-gradient(-45deg,#d42a2a 0 6px,#fff 6px 12px) border-box"></div><div style="position:absolute;left:16px;bottom:14px;width:36px;height:10px;border-radius:6px;background:#22a35a"></div>',
     noel: `<div style="position:absolute;left:14px;top:-2px;width:26px">${BAUBLE('#9e1b2a', '#ff6b6b', 'pa')}</div><div style="position:absolute;right:16px;top:6px;width:20px">${BAUBLE('#a07a2c', '#ffe19a', 'pb')}</div><div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font:italic 600 19px 'Toki PlayfairI',Georgia,serif;color:#e6c97f">Frohe Weihnacht</div>`,
     doodle: `<div style="position:absolute;right:6px;bottom:-6px;width:40px">${BUDDY}</div><div style="position:absolute;left:10px;top:8px;width:26px;opacity:.7">${DOODLES.sun}</div>`,
+    limette: '<div style="position:absolute;left:10px;top:10px;line-height:.85;font:500 20px \'Toki Oswald\',Impact,sans-serif;color:#141514">STÄRKE<br><span style="color:#d4ff1a">SPÜRT.</span></div><div style="position:absolute;left:10px;bottom:8px;width:52px;height:12px;border-radius:9px;background:#d4ff1a;box-shadow:0 0 10px #d4ff1a"></div><div style="position:absolute;right:10px;bottom:8px;width:18px;height:18px;border-radius:50%;background:#c49a6c"></div>',
+    editorial: '<div style="position:absolute;left:8px;top:8px;font:700 26px \'Toki Playfair\',Didot,Georgia,serif;letter-spacing:-.05em;color:#060606;transform:scaleY(1.2);transform-origin:0 0">TOKI</div><div style="position:absolute;left:8px;right:8px;top:6px;height:1px;background:#060606"></div><div style="position:absolute;left:8px;bottom:8px;width:44px;height:10px;background:#016030"></div>',
+    spritz: '<div style="position:absolute;left:8px;top:6px;font:800 24px \'Toki Bricolage XB\',Impact,sans-serif;letter-spacing:-.04em;color:#dff051">SPRI<span style="color:#005a48">TZ</span></div><svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:14px"><path d="M0 10 C20 0 40 20 60 10 S90 4 100 8 V20 H0Z" fill="#fbf3e4"/></svg><div style="position:absolute;right:8px;bottom:12px;width:22px;height:22px;border-radius:50%;background:#dff051"></div>',
+    drift: '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#ffd21a;box-shadow:0 0 8px #ffd21a"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#ffd21a">DRIFT</span></div>',
     racing: '<div style="position:absolute;right:14px;top:-4px;bottom:-4px;width:22px;filter:blur(5px);background:linear-gradient(90deg,transparent,#e0202e,transparent)"></div><div style="position:absolute;left:10px;top:14px;line-height:.9;font:700 20px \'Toki Playfair\',Georgia,serif;color:#d8202c;letter-spacing:.02em">BUILT<br><span style="color:#f4efe6;font-size:12px;letter-spacing:.12em">DIFFERENTLY</span></div>',
     studio: '<svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:16px"><path d="M0 0H100V6Q90 9 80 6T60 7T40 5T20 8T0 6Z" fill="#8b3dff"/><rect x="22" y="4" width="4" height="12" rx="2" fill="#8b3dff"/><rect x="64" y="4" width="3" height="9" rx="1.5" fill="#8b3dff"/></svg><div style="position:absolute;left:0;right:0;top:22px;text-align:center;font:24px \'Toki Archivo\',Impact,sans-serif;letter-spacing:-.04em;color:#121212">CREATIVE</div><div style="position:absolute;left:50%;bottom:6px;width:42px;height:9px;margin-left:-21px;border-radius:50%;background:#8b3dff"></div>',
     dark: '<div style="position:absolute;left:10px;top:12px;right:40%;height:8px;border-radius:4px;background:#3a3c42"></div><div style="position:absolute;left:10px;top:26px;right:55%;height:8px;border-radius:4px;background:#8fd1c1"></div>',
