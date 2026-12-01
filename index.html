@@ -22,9 +22,6 @@
   --radius:14px;--shadow:0 1px 2px rgb(0 0 0/.05),0 6px 20px -8px rgb(0 0 0/.12);
   --font-d:'Bebas Neue',Impact,'Arial Narrow',sans-serif;--font-b:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
-body[data-theme=sw]{--bg:oklch(100% 0 0);--fg:oklch(15% 0 0);--primary:oklch(15% 0 0);--on-primary:#fff;--secondary:oklch(95% 0 0);--accent:oklch(90% 0 0);--muted:oklch(45% 0 0);--border:oklch(85% 0 0)}
-body[data-theme=blau]{--bg:oklch(98% .01 250);--fg:oklch(25% .08 260);--primary:oklch(50% .18 255);--on-primary:#fff;--secondary:oklch(94% .03 250);--accent:oklch(90% .06 250);--border:oklch(88% .03 250);--muted:oklch(48% .06 255)}
-body[data-theme=gruen]{--bg:oklch(98% .015 150);--fg:oklch(25% .06 155);--primary:oklch(52% .14 150);--on-primary:#fff;--secondary:oklch(94% .04 150);--accent:oklch(90% .08 150);--border:oklch(88% .04 150);--muted:oklch(46% .05 155)}
 body[data-theme=dark]{color-scheme:dark;--bg:#17181c;--card:#222328;--fg:#ececf1;--muted:#9a9ca6;--primary:#2fae78;--on-primary:#fff;--secondary:#2c2e34;--accent:#23392f;--border:#34363d;--success:#6fd39b;--danger:#ff6b6b;--warn:#f0b75a;--shadow:0 1px 2px rgb(0 0 0/.4),0 8px 24px -10px rgb(0 0 0/.6)}
 body[data-theme=neon]{color-scheme:dark;--onbg:#fff;--bg:#12062b;--card:rgb(28 12 54/.86);--fg:#f6eaff;--muted:#c3a6e0;--primary:#ff4fd8;--on-primary:#fff;--secondary:rgb(255 255 255/.08);--accent:rgb(65 232 255/.18);--border:rgb(255 79 216/.35);--success:#41e8ff;--danger:#ff5577;--warn:#ffd25a;--c-zk:#41e8ff;--shadow:0 0 0 1px rgb(255 79 216/.15),0 10px 30px -10px rgb(255 79 216/.45)}
 body[data-theme=neon] .card,body[data-theme=neon] .amp,body[data-theme=neon] details.fold,body[data-theme=neon] .bal .b{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -58,7 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--font-d);font-size:15px;letter-spacing:.18em;color:var(--muted)}
 
-.brand{color:var(--onbg,var(--fg))}.brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0/.25)}
+.brand{color:var(--onbg,var(--fg))}.brand .logo{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 4px rgb(0 0 0/.25))}
 .brand span{font-family:var(--font-d);font-size:24px;letter-spacing:.14em}
 h1{font-family:var(--font-d);font-weight:400;font-size:44px;line-height:.95;margin:0 0 14px;letter-spacing:.01em}
 h1{color:var(--onbg,var(--fg))}body[data-theme=arena] h1,body[data-theme=xmas] h1{text-shadow:0 2px 12px rgb(0 0 0/.35)}
@@ -482,7 +479,7 @@ nav.tabs .in{grid-template-columns:repeat(4,1fr)}
 @media (min-width: 1000px) {
   #app { max-width: 1120px; padding: 28px 28px 60px; }
   .top { margin-bottom: 18px; }
-  .brand img { width: 40px; height: 40px; }
+  .brand .logo { width: 40px; height: 40px; }
   h1 { font-size: 56px; }
   .page { column-count: 2; column-gap: 22px; }
   .page > * { break-inside: avoid; }
@@ -590,7 +587,7 @@ body[data-theme=pop]{
 }
 body[data-theme=pop] h1{font-family:var(--font-pop);display:inline-block;font-size:clamp(28px,9vw,40px);line-height:.92;text-transform:uppercase;letter-spacing:-.02em;transform:rotate(-2deg);transform-origin:left;background:linear-gradient(transparent 58%,#ffe36e 58% 92%,transparent 92%);padding:0 6px 0 2px;margin-bottom:18px}
 body[data-theme=pop] .brand span{font-family:var(--font-pop);font-size:24px;letter-spacing:.06em;color:#121212}
-body[data-theme=pop] .brand img{border:3px solid #121212;border-radius:12px;box-shadow:3px 3px 0 #121212}
+body[data-theme=pop] .brand .logo{filter:drop-shadow(3px 3px 0 #121212)}
 body[data-theme=pop] .iconbtn{border:3px solid #121212;background:#fff;box-shadow:3px 3px 0 #121212}
 body[data-theme=pop] .card,body[data-theme=pop] details.fold{border:3px solid #121212;box-shadow:6px 6px 0 #121212;border-radius:28px 10px 28px 10px}
 body[data-theme=pop] .card:nth-of-type(even),body[data-theme=pop] details.fold:nth-of-type(even){border-radius:10px 28px 10px 28px;box-shadow:-6px 6px 0 #121212;margin-left:6px}
@@ -670,7 +667,7 @@ body[data-theme=doodle]{
 }
 body[data-theme=doodle] h1{font-size:56px;font-weight:400;letter-spacing:.01em;padding-bottom:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14'%3E%3Cpath d='M3 9c20-6 38 4 58-1s36-6 56 0 46 2 80-4' fill='none' stroke='%23f2a33a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/min(220px,70%) 14px no-repeat}
 body[data-theme=doodle] .brand span{font-size:28px;letter-spacing:.08em;color:#2b2b2b}
-body[data-theme=doodle] .brand img{border-radius:40% 55% 45% 50%/55% 45% 55% 45%;border:2.5px solid #2b2b2b;transform:rotate(-4deg)}
+body[data-theme=doodle] .brand .logo{transform:rotate(-4deg)}
 body[data-theme=doodle] .iconbtn{border:2.5px solid #2b2b2b;border-radius:55% 45% 50% 50%/50% 55% 45% 50%;background:#fffef8}
 body[data-theme=doodle] .card,body[data-theme=doodle] details.fold,body[data-theme=doodle] .amp,body[data-theme=doodle] .bal .b{border:2.5px solid #2b2b2b;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:2px 3px 0 #2b2b2b}
 body[data-theme=doodle] .card:nth-of-type(even){transform:rotate(.3deg)}
@@ -1117,6 +1114,147 @@ body[data-theme=studio] .tile .v{font-size:clamp(18px,5.6vw,24px);letter-spacing
 body[data-theme=studio] .hero .v{font-size:clamp(36px,11vw,54px);letter-spacing:-.05em}
 body[data-theme=studio] .kpi .v,body[data-theme=studio] .amp .v{letter-spacing:-.04em}
 body[data-theme=studio] .nsplit b{font-size:clamp(18px,5.6vw,24px);letter-spacing:-.04em;white-space:nowrap}
+
+/* ---------- Toki-Logo je Design (Inline-SVG: --logo-a oben, --logo-b unten, --logo-t = „T“) ---------- */
+:root{--logo-a:#36b982;--logo-b:#1d7650;--logo-t:#1d2025}
+body[data-theme=light]{--logo-a:#34b97f;--logo-b:#24935f;--logo-t:#fff}
+body[data-theme=gold]{--logo-a:#ecd08a;--logo-b:#9a7430;--logo-t:#151516}
+body[data-theme=eco]{--logo-a:#4f7d59;--logo-b:#2f5a3d;--logo-t:#f4eedf}
+body[data-theme=neon]{--logo-a:#ff4fd8;--logo-b:#8a1f9a;--logo-t:#1a0b3a}
+body[data-theme=dorf]{--logo-a:#e2333f;--logo-b:#a8141f;--logo-t:#fff}
+body[data-theme=werk]{--logo-a:#f2c200;--logo-b:#c99a00;--logo-t:#1b1b1b}
+body[data-theme=schrank]{--logo-a:#e6c229;--logo-b:#c4161c;--logo-t:#fff}
+body[data-theme=xmas]{--logo-a:#e03b3b;--logo-b:#951a1a;--logo-t:#fff}
+body[data-theme=noel]{--logo-a:#ecd08a;--logo-b:#a07a2c;--logo-t:#0b2419}
+body[data-theme=fryer]{--logo-a:#f2a53a;--logo-b:#c4621a;--logo-t:#fff8e6}
+body[data-theme=pop]{--logo-a:#ff2e88;--logo-b:#d3176a;--logo-t:#121212}
+body[data-theme=doodle]{--logo-a:#6ea8ff;--logo-b:#3a74d1;--logo-t:#fff}
+body[data-theme=lebkuchen]{--logo-a:#b97a47;--logo-b:#7a4a26;--logo-t:#fff8ee}
+body[data-theme=markt]{--logo-a:#c42a38;--logo-b:#7d1420;--logo-t:#ffd38a}
+body[data-theme=nordpol]{--logo-a:#e03636;--logo-b:#a01818;--logo-t:#fff}
+body[data-theme=racing]{--logo-a:#145238;--logo-b:#0b2a1c;--logo-t:#d8202c}
+body[data-theme=studio]{--logo-a:#9b57ff;--logo-b:#6a1fe0;--logo-t:#f6d906}
+
+/* ---------- Giftlimette (Taubengrau #838684 · Mandel #C49A6C · Giftlimette #D4FF1A) ---------- */
+body[data-theme=limette]{color-scheme:light;--bg:#838684;--card:rgb(236 237 233/.2);--fg:#141514;--muted:#2e302e;--primary:#d4ff1a;--on-primary:#141514;--secondary:rgb(20 21 20/.08);--accent:rgb(212 255 26/.35);--border:rgb(20 21 20/.16);--success:#1f6b2a;--danger:#a3261b;--warn:#7a5a12;--onbg:#141514;
+  --c-zk:#c49a6c;--c-tarif:#c49a6c;--font-d:'Toki Oswald','Arial Narrow',Impact,sans-serif;--font-b:'Toki Manrope',system-ui,-apple-system,sans-serif;--radius:18px;--shadow:0 16px 30px -20px rgb(20 21 20/.55);
+  --logo-a:#d4ff1a;--logo-b:#a9cc00;--logo-t:#141514}
+body[data-theme=limette] .card,body[data-theme=limette] details.fold{border-radius:20px;border:1px solid rgb(255 255 255/.22);background:linear-gradient(180deg,rgb(244 245 241/.26),rgb(236 237 233/.14));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body[data-theme=limette] h1{text-transform:uppercase;font-size:56px;line-height:.88;letter-spacing:-.01em;color:#141514}
+body[data-theme=limette] h1::after{content:'.';color:#d4ff1a}
+body[data-theme=limette] h2,body[data-theme=limette] .amp .k,body[data-theme=limette] .tile .k,body[data-theme=limette] .worked .k,body[data-theme=limette] .kpi .k{text-transform:uppercase;letter-spacing:.16em;font-weight:800;font-size:10.5px;color:#2e302e}
+body[data-theme=limette] .brand span{font-family:var(--font-b);font-weight:800;letter-spacing:.3em;color:#141514}
+body[data-theme=limette] .worked{background:#141514;border:0;border-radius:18px}
+body[data-theme=limette] .worked .k{color:#c9ccc8}body[data-theme=limette] .worked .v{color:#d4ff1a}
+body[data-theme=limette] .amp,body[data-theme=limette] .tile{background:rgb(244 245 241/.3);border:1px solid rgb(255 255 255/.25);border-radius:14px}
+body[data-theme=limette] .tile .v,body[data-theme=limette] .amp .v,body[data-theme=limette] .kpi .v,body[data-theme=limette] .big-r{color:#141514}
+body[data-theme=limette] .hero .v{color:#141514;text-shadow:0 0 30px rgb(212 255 26/.55)}
+body[data-theme=limette] .tile.on{background:#d4ff1a;box-shadow:0 0 22px -4px rgb(212 255 26/.9)}
+body[data-theme=limette] .field,body[data-theme=limette] .datebtn{background:rgb(244 245 241/.4);border-color:rgb(20 21 20/.18);color:#141514;border-radius:14px}
+body[data-theme=limette] .btn{border-radius:999px;text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+body[data-theme=limette] .btn:not(.ghost):not(.soft):not(.danger){background:#d4ff1a;color:#141514;border:0;box-shadow:0 0 28px -4px rgb(212 255 26/.85)}
+body[data-theme=limette] .btn.ghost{border:1.5px solid #141514;color:#141514}
+body[data-theme=limette] .btn.soft{background:rgb(196 154 108/.35);color:#141514}
+body[data-theme=limette] .seg{background:rgb(20 21 20/.1);border:0;border-radius:999px}
+body[data-theme=limette] .seg button{color:#2e302e}
+body[data-theme=limette] .seg button[aria-pressed=true]{background:#141514;color:#d4ff1a;border-radius:999px}
+body[data-theme=limette] .progress i{background:linear-gradient(90deg,#c49a6c,#d4ff1a)}
+body[data-theme=limette] nav.tabs .in{background:rgb(20 21 20/.92);border:0;border-radius:999px}
+body[data-theme=limette] nav.tabs button{color:#a6a9a6}
+body[data-theme=limette] nav.tabs button[aria-current=page]{background:#d4ff1a;color:#141514;border-radius:999px}
+
+/* ---------- Editorial (Skeleton Cream #FDFDFD · Deep Black #060606 · Pine Green #016030) ---------- */
+body[data-theme=editorial]{color-scheme:light;--bg:#fdfdfd;--card:#fdfdfd;--fg:#060606;--muted:#5c5c5c;--primary:#016030;--on-primary:#fdfdfd;--secondary:#f1f1ef;--accent:#e3eee7;--border:#060606;--success:#016030;--danger:#a3121e;--warn:#7a5a12;--onbg:#060606;
+  --c-zk:#016030;--font-d:'Toki Playfair',Didot,'Bodoni 72',Georgia,serif;--font-b:'Toki Manrope',system-ui,-apple-system,sans-serif;--radius:0px;--shadow:none;
+  --logo-a:#060606;--logo-b:#060606;--logo-t:#fdfdfd}
+body[data-theme=editorial] .card,body[data-theme=editorial] details.fold{border-radius:0;border:0;border-top:1.5px solid #060606;background:#fdfdfd;box-shadow:none}
+body[data-theme=editorial] h1{text-transform:uppercase;font-weight:700;font-size:60px;line-height:.85;letter-spacing:-.04em;transform:scaleY(1.12);transform-origin:0 100%;margin-bottom:18px}
+body[data-theme=editorial] h2{font-family:'Toki Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12.5px;font-weight:500}
+body[data-theme=editorial] .amp .k,body[data-theme=editorial] .tile .k,body[data-theme=editorial] .worked .k,body[data-theme=editorial] .kpi .k,body[data-theme=editorial] .label{font-family:'Toki Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.14em;font-weight:500;font-size:10.5px;color:#060606}
+body[data-theme=editorial] .brand span{font-family:var(--font-d);font-weight:700;letter-spacing:-.02em;font-size:28px;color:#060606;transform:scaleY(1.15)}
+body[data-theme=editorial] .brand .logo{filter:none}
+body[data-theme=editorial] .worked{background:#060606;color:#fdfdfd;border:0;border-radius:0}
+body[data-theme=editorial] .worked .k{color:#cfcfcf}body[data-theme=editorial] .worked .v{color:#fdfdfd}
+body[data-theme=editorial] .amp,body[data-theme=editorial] .tile{background:#fdfdfd;border:1px solid #060606;border-radius:0}
+body[data-theme=editorial] .tile .v,body[data-theme=editorial] .amp .v,body[data-theme=editorial] .kpi .v,body[data-theme=editorial] .big-r{color:#060606;font-weight:700}
+body[data-theme=editorial] .hero .v{color:#060606;font-weight:700;letter-spacing:-.03em}
+body[data-theme=editorial] .tile.on{background:#016030;border-color:#016030}
+body[data-theme=editorial] .tile.on .v,body[data-theme=editorial] .tile.on .k{color:#fdfdfd}
+body[data-theme=editorial] .field,body[data-theme=editorial] .datebtn{background:#fdfdfd;border:0;border-bottom:1.5px solid #060606;border-radius:0;color:#060606}
+body[data-theme=editorial] .field.big{font-family:var(--font-b);font-weight:800}
+body[data-theme=editorial] .btn{border-radius:0;font-weight:600;letter-spacing:.02em}
+body[data-theme=editorial] .btn:not(.ghost):not(.soft):not(.danger){background:#016030;color:#fdfdfd;border:0}
+body[data-theme=editorial] .btn:not(.ghost):not(.soft):not(.danger)::after{content:'  ⟶'}
+body[data-theme=editorial] .btn.ghost{border:1px solid #060606;color:#060606}
+body[data-theme=editorial] .btn.soft{background:#e3eee7;color:#016030}
+body[data-theme=editorial] .seg{background:transparent;border:1px solid #060606;border-radius:0}
+body[data-theme=editorial] .seg button{font-family:'Toki Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#060606;border-radius:0}
+body[data-theme=editorial] .seg button[aria-pressed=true]{background:#060606;color:#fdfdfd;border-radius:0}
+body[data-theme=editorial] .progress i{background:#016030}
+body[data-theme=editorial] nav.tabs .in{background:#fdfdfd;border:1.5px solid #060606;border-radius:0;box-shadow:none}
+body[data-theme=editorial] nav.tabs button{color:#5c5c5c;font-family:'Toki Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.1em;border-radius:0}
+body[data-theme=editorial] nav.tabs button[aria-current=page]{background:#060606;color:#fdfdfd;border-radius:0}
+
+/* ---------- Spritzig (Mandarinenorange #FD5208 · Waldgrün #005A48 · Limettengelb #DFF051) ---------- */
+body[data-theme=spritz]{color-scheme:light;--bg:#fd5208;--card:#fbf3e4;--fg:#005a48;--muted:#4f7a6c;--primary:#005a48;--on-primary:#dff051;--secondary:#f3e8d2;--accent:#eef7b8;--border:#ecdcbd;--success:#005a48;--danger:#c2340a;--warn:#a8650a;--onbg:#fbf3e4;
+  --c-zk:#005a48;--c-tarif:#fd5208;--font-d:'Toki Bricolage XB','Arial Black',Impact,sans-serif;--font-b:'Toki Manrope',system-ui,-apple-system,sans-serif;--radius:22px;--shadow:0 14px 28px -16px rgb(120 30 0/.55);
+  --logo-a:#dff051;--logo-b:#c3d838;--logo-t:#005a48}
+body[data-theme=spritz] .card,body[data-theme=spritz] details.fold{border-radius:24px;border:0}
+body[data-theme=spritz] h1{text-transform:uppercase;font-size:58px;line-height:.86;letter-spacing:-.04em;color:#dff051}
+body[data-theme=spritz] .brand span{font-family:var(--font-d);letter-spacing:.02em;font-size:24px;color:#fbf3e4}
+body[data-theme=spritz] h2,body[data-theme=spritz] .amp .k,body[data-theme=spritz] .tile .k,body[data-theme=spritz] .worked .k,body[data-theme=spritz] .kpi .k{text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-size:10.5px;color:#005a48}
+body[data-theme=spritz] .worked{background:#005a48;border:0;border-radius:22px}
+body[data-theme=spritz] .worked .k{color:#cfe5b4}body[data-theme=spritz] .worked .v{color:#dff051}
+body[data-theme=spritz] .amp,body[data-theme=spritz] .tile{background:#f3e8d2;border:0;border-radius:16px}
+body[data-theme=spritz] .ampel .amp{background:#fbf3e4}
+body[data-theme=spritz] .tile .v,body[data-theme=spritz] .amp .v,body[data-theme=spritz] .kpi .v,body[data-theme=spritz] .big-r,body[data-theme=spritz] .hero .v{color:#005a48;letter-spacing:-.03em}
+body[data-theme=spritz] .tile.on{background:#dff051;box-shadow:inset 0 0 0 2px #005a48}
+body[data-theme=spritz] .field,body[data-theme=spritz] .datebtn{background:#f3e8d2;border-color:#e6d3ae;color:#005a48;border-radius:16px}
+body[data-theme=spritz] .field.big{font-family:var(--font-b);font-weight:800}
+body[data-theme=spritz] .btn{border-radius:999px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+body[data-theme=spritz] .btn:not(.ghost):not(.soft):not(.danger){background:#dff051;color:#005a48;border:0;box-shadow:0 6px 0 #005a48}
+body[data-theme=spritz] .btn.ghost{border:2px solid #005a48;color:#005a48}
+body[data-theme=spritz] .btn.soft{background:#eef7b8;color:#005a48}
+body[data-theme=spritz] .seg{background:rgb(0 0 0/.12);border:0;border-radius:999px}
+body[data-theme=spritz] .seg button{color:#fbf3e4}
+body[data-theme=spritz] .card .seg{background:#f3e8d2}body[data-theme=spritz] .card .seg button{color:#005a48}
+body[data-theme=spritz] .seg button[aria-pressed=true]{background:#dff051;color:#005a48;border-radius:999px}
+body[data-theme=spritz] .progress i{background:linear-gradient(90deg,#005a48,#dff051)}
+body[data-theme=spritz] nav.tabs .in{background:#005a48;border:0;border-radius:999px}
+body[data-theme=spritz] nav.tabs button{color:#b9d6c9}
+body[data-theme=spritz] nav.tabs button[aria-current=page]{background:#dff051;color:#005a48;border-radius:999px}
+
+/* ---------- Rennsport-Gelb (Mattschwarz #141414 · Graphit #2B2D31 · Rennsport-Gelb #FFD21A) ---------- */
+body[data-theme=drift]{color-scheme:dark;--bg:#141414;--card:rgb(43 45 49/.88);--fg:#f2f2f0;--muted:#9fa1a6;--primary:#ffd21a;--on-primary:#141414;--secondary:#33363b;--accent:rgb(255 210 26/.16);--border:rgb(255 255 255/.08);--success:#9fe07a;--danger:#ff6b5a;--warn:#ffd21a;--onbg:#f2f2f0;
+  --c-zk:#ffd21a;--font-d:'Toki Oswald','Arial Narrow',Impact,sans-serif;--font-b:'Toki Manrope',system-ui,-apple-system,sans-serif;--radius:14px;--shadow:0 18px 34px -18px rgb(0 0 0/.9);
+  --logo-a:#ffd21a;--logo-b:#d9ad00;--logo-t:#141414}
+body[data-theme=drift] .card,body[data-theme=drift] details.fold{border-radius:14px;border:1px solid rgb(255 255 255/.07);background:linear-gradient(180deg,rgb(47 49 54/.9),rgb(36 38 42/.9));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body[data-theme=drift] h1{text-transform:uppercase;font-size:60px;line-height:.86;color:#f2f2f0}
+body[data-theme=drift] h1::first-line{color:#f2f2f0}
+body[data-theme=drift] .brand span{font-family:var(--font-b);font-weight:800;letter-spacing:.3em;color:#f2f2f0}
+body[data-theme=drift] h2,body[data-theme=drift] .amp .k,body[data-theme=drift] .tile .k,body[data-theme=drift] .worked .k,body[data-theme=drift] .kpi .k,body[data-theme=drift] .label{text-transform:uppercase;letter-spacing:.22em;font-weight:700;font-size:10px;color:#b9bbc0}
+body[data-theme=drift] .worked{background:#1b1c1e;border:1px solid rgb(255 210 26/.35);border-radius:14px}
+body[data-theme=drift] .worked .v,body[data-theme=drift] .hero .v{color:#ffd21a;text-shadow:0 0 24px rgb(255 210 26/.3)}
+body[data-theme=drift] .amp,body[data-theme=drift] .tile{background:#1b1c1e;border:1px solid rgb(255 255 255/.07);border-radius:12px}
+body[data-theme=drift] .tile .v,body[data-theme=drift] .amp .v,body[data-theme=drift] .kpi .v,body[data-theme=drift] .big-r{color:#f2f2f0}
+body[data-theme=drift] .tile.on{border-color:#ffd21a;box-shadow:inset 0 0 0 1px #ffd21a,0 0 20px -6px rgb(255 210 26/.7)}
+body[data-theme=drift] .tile.on .v{color:#ffd21a}
+body[data-theme=drift] .field,body[data-theme=drift] .datebtn{background:#1b1c1e;border-color:rgb(255 255 255/.1);color:#f2f2f0}
+body[data-theme=drift] .field.big{font-family:var(--font-b);font-weight:800}
+body[data-theme=drift] .btn{border-radius:999px;text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:800}
+body[data-theme=drift] .btn:not(.ghost):not(.soft):not(.danger){background:#ffd21a;color:#141414;border:0;box-shadow:0 8px 24px -8px rgb(255 210 26/.7)}
+body[data-theme=drift] .btn.ghost{border:1.5px solid rgb(242 242 240/.6);color:#f2f2f0}
+body[data-theme=drift] .btn.soft{background:rgb(255 210 26/.14);color:#ffd21a}
+body[data-theme=drift] .seg{background:#1b1c1e;border:1px solid rgb(255 255 255/.07);border-radius:999px}
+body[data-theme=drift] .seg button{text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+body[data-theme=drift] .seg button[aria-pressed=true]{background:#ffd21a;color:#141414;border-radius:999px}
+body[data-theme=drift] .progress i{background:linear-gradient(90deg,#b38f00,#ffd21a)}
+body[data-theme=drift] nav.tabs .in{background:rgb(20 20 20/.94);border:1px solid rgb(255 255 255/.08);border-radius:18px}
+body[data-theme=drift] nav.tabs button{color:#8d9096;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px}
+body[data-theme=drift] nav.tabs button[aria-current=page]{background:#2b2d31;color:#ffd21a;box-shadow:inset 0 -2px 0 #ffd21a}
+body:is([data-theme=limette],[data-theme=spritz],[data-theme=drift],[data-theme=editorial]) .field.big{font-family:var(--font-b);font-weight:800;font-size:clamp(26px,8vw,34px);letter-spacing:0}
+body:is([data-theme=spritz],[data-theme=limette]) .hero .v{font-size:clamp(36px,11vw,54px)}
+body:is([data-theme=spritz],[data-theme=editorial]) .nsplit b{font-size:clamp(18px,5.6vw,24px);white-space:nowrap}
 </style>
 </head>
 <body data-theme="standard">
@@ -2299,7 +2437,13 @@ const FX = (() => {
   @keyframes fx-beam{from{opacity:.55}to{opacity:.95}}
   .fx-drip{transform-origin:50% 0;animation:fx-drip 6s ease-in-out infinite alternate}
   @keyframes fx-drip{from{transform:scaleY(.85)}to{transform:scaleY(1.12)}}
-  @media (prefers-reduced-motion:reduce){.fx-bulb,.fx-bokeh,.fx-hang,.fx-beam,.fx-drip{animation:none}}
+  .fx-bub{position:absolute;bottom:-20px;border-radius:50%;border:2px solid rgb(255 255 255/.55);background:radial-gradient(circle at 30% 30%,rgb(255 255 255/.5),transparent 45%);animation:fx-bub linear infinite}
+  @keyframes fx-bub{to{transform:translateY(-110vh) translateX(12px)}}
+  .fx-smoke{position:absolute;border-radius:50%;background:radial-gradient(circle,rgb(200 200 200/.16),transparent 65%);filter:blur(10px);animation:fx-smoke 9s ease-in-out infinite alternate}
+  @keyframes fx-smoke{from{transform:translateX(-12px) scale(.95)}to{transform:translateX(18px) scale(1.12)}}
+  .fx-glow{animation:fx-glowp 4s ease-in-out infinite alternate}
+  @keyframes fx-glowp{from{opacity:.65}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.fx-bulb,.fx-bokeh,.fx-hang,.fx-beam,.fx-drip,.fx-bub,.fx-smoke,.fx-glow{animation:none}}
   .fx-pop{position:absolute;animation:fx-bob 7s ease-in-out infinite alternate}
   @keyframes fx-bob{from{translate:0 0;rotate:0deg}to{translate:0 14px;rotate:var(--r,6deg)}}
   .fx-buddy{animation:fx-hop 3.2s ease-in-out infinite}
@@ -2645,6 +2789,40 @@ const FX = (() => {
         <ellipse cx="80" cy="56" rx="70" ry="13" fill="#7a2ff0"/><ellipse cx="70" cy="52" rx="44" ry="6" fill="#a46bff" opacity=".7"/>
         <circle cx="168" cy="60" r="7" fill="#8b3dff"/><circle cx="186" cy="52" r="4" fill="#8b3dff"/><circle cx="12" cy="44" r="5" fill="#8b3dff"/></svg>`;
   }
+  // ---------- Giftlimette: Taubengrau mit Beton-Struktur, Limetten-Leuchten ----------
+  function limette(back) {
+    back.style.background = 'radial-gradient(80% 50% at 15% 0,rgb(255 255 255/.18),transparent 60%),linear-gradient(160deg,#959896,#838684 55%,#777a78)';
+    back.innerHTML = `<div style="position:absolute;inset:0;opacity:.35;background:radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%) 0 0/7px 7px,radial-gradient(1px 1px at 70% 60%,#000 50%,transparent 51%) 0 0/9px 9px"></div>
+      <div class="fx-glow" style="position:absolute;left:-10vw;bottom:calc(env(safe-area-inset-bottom) + 40px);width:70vw;height:120px;border-radius:50%;background:radial-gradient(closest-side,rgb(212 255 26/.55),transparent);filter:blur(16px)"></div>
+      <div style="position:absolute;right:-30px;top:22vh;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgb(196 154 108/.55),transparent 70%);filter:blur(6px)"></div>`;
+  }
+  // ---------- Editorial: Magazin – Raster, Linien, Barcode ----------
+  function editorial(back) {
+    back.style.background = '#fdfdfd';
+    let bars = '';
+    for (let i = 0, x = 0; i < 34; i++) { const w = [1, 1, 2, 1, 3, 1, 2][i % 7]; bars += `<rect x="${x}" y="0" width="${w}" height="26" fill="#060606"/>`; x += w + [1, 2, 1, 2, 1][i % 5]; }
+    back.innerHTML = `<div style="position:absolute;top:0;bottom:0;right:max(10px,calc(50vw - 250px));width:min(30vw,150px);background:linear-gradient(90deg,#060606 0 1px,transparent 1px) 0 0/50% 100%,linear-gradient(#060606 0 1px,transparent 1px) 0 0/100% 90px;opacity:.07"></div>
+      <div style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 62px);height:1px;background:#060606;opacity:.75"></div>
+      <div style="position:absolute;right:max(14px,calc(50vw - 240px));bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;opacity:.55"><svg viewBox="0 0 96 26" width="84" height="23">${bars}</svg><div style="font:600 7px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#060606">LIMITED EDITION</div></div>`;
+  }
+  // ---------- Spritzig: Mandarine, Bläschen, cremige Welle ----------
+  function spritz(back) {
+    back.style.background = 'radial-gradient(70% 40% at 90% 0,rgb(255 140 60/.6),transparent 60%),#fd5208';
+    let h = `<svg viewBox="0 0 400 120" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:16vh"><path d="M0 60 C80 10 150 110 240 60 S360 20 400 50 V120 H0Z" fill="#fbf3e4"/></svg>
+      <div style="position:absolute;right:-40px;top:16vh;width:150px;height:150px;border-radius:50%;background:#dff051;opacity:.9"></div>
+      <div style="position:absolute;left:-50px;top:46vh;width:110px;height:110px;border-radius:50%;background:#005a48;opacity:.85"></div>`;
+    for (let i = 0; i < 18; i++) { const sz = rnd(6, 20); h += `<i class="fx-bub" style="left:${rnd(0, 100)}%;width:${sz}px;height:${sz}px;animation-duration:${rnd(9, 18)}s;animation-delay:-${rnd(0, 18)}s"></i>`; }
+    back.innerHTML = h;
+  }
+  // ---------- Rennsport-Gelb: Mattschwarz, gelbe Deckenlichter, Rauch & nasser Boden ----------
+  function drift(back) {
+    back.style.background = 'radial-gradient(90% 40% at 50% 100%,rgb(255 210 26/.1),transparent 60%),linear-gradient(#1b1c1f,#141414 45%,#0e0e0f)';
+    let h = '';
+    for (const [l, t, w, r] of [[38, 5, 46, 'rotate(-6deg)'], [-6, 12, 38, 'rotate(-4deg)'], [56, 18, 40, 'rotate(-5deg)']]) h += `<div class="fx-glow" style="position:absolute;left:${l}vw;top:${t}vh;width:${w}vw;height:3px;border-radius:3px;transform:${r};background:linear-gradient(90deg,transparent,#ffd21a 30%,#fff3b0 50%,#ffd21a 70%,transparent);box-shadow:0 0 18px 3px rgb(255 210 26/.55)"></div>`;
+    for (let i = 0; i < 5; i++) h += `<div class="fx-smoke" style="left:${rnd(-20, 70)}vw;bottom:${rnd(0, 18)}vh;width:${rnd(160, 300)}px;height:${rnd(90, 160)}px;animation-delay:-${rnd(0, 9)}s"></div>`;
+    h += '<div style="position:absolute;left:0;right:0;bottom:0;height:22vh;background:repeating-linear-gradient(90deg,rgb(255 210 26/.05) 0 2px,transparent 2px 46px);mask:linear-gradient(transparent,#000);-webkit-mask:linear-gradient(transparent,#000)"></div>';
+    back.innerHTML = h;
+  }
   // ---------- Goldene Weihnacht: dunkel, edel, verspielt ----------
   const BAUBLE = (c1, c2, id) => `<svg viewBox="0 0 60 80"><defs><radialGradient id="bb${id}" cx="35%" cy="55%" r="65%"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c1}"/><stop offset="1" stop-color="#1a0a06"/></radialGradient></defs>
     <rect x="23" y="10" width="14" height="9" rx="2" fill="#c9a14a"/><path d="M27 10 Q30 2 33 10" fill="none" stroke="#c9a14a" stroke-width="2"/>
@@ -2748,6 +2926,10 @@ const FX = (() => {
     else if (theme === 'eco') eco(back);
     else if (theme === 'gold') gold(back);
     else if (theme === 'racing') racing(back);
+    else if (theme === 'limette') limette(back);
+    else if (theme === 'editorial') editorial(back);
+    else if (theme === 'spritz') spritz(back);
+    else if (theme === 'drift') drift(back);
     else if (theme === 'studio') studio(back);
     else if (theme === 'doodle') doodle(back, front);
     else if (theme === 'werk') werkhalle(back);
@@ -2768,6 +2950,10 @@ const FX = (() => {
     nordpol: '<div style="position:absolute;inset:8px;border-radius:10px;border:4px solid transparent;background:linear-gradient(#141b24,#141b24) padding-box,repeating-linear-gradient(-45deg,#d42a2a 0 6px,#fff 6px 12px) border-box"></div><div style="position:absolute;left:16px;bottom:14px;width:36px;height:10px;border-radius:6px;background:#22a35a"></div>',
     noel: `<div style="position:absolute;left:14px;top:-2px;width:26px">${BAUBLE('#9e1b2a', '#ff6b6b', 'pa')}</div><div style="position:absolute;right:16px;top:6px;width:20px">${BAUBLE('#a07a2c', '#ffe19a', 'pb')}</div><div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font:italic 600 19px 'Toki PlayfairI',Georgia,serif;color:#e6c97f">Frohe Weihnacht</div>`,
     doodle: `<div style="position:absolute;right:6px;bottom:-6px;width:40px">${BUDDY}</div><div style="position:absolute;left:10px;top:8px;width:26px;opacity:.7">${DOODLES.sun}</div>`,
+    limette: '<div style="position:absolute;left:10px;top:10px;line-height:.85;font:500 20px \'Toki Oswald\',Impact,sans-serif;color:#141514">STÄRKE<br><span style="color:#d4ff1a">SPÜRT.</span></div><div style="position:absolute;left:10px;bottom:8px;width:52px;height:12px;border-radius:9px;background:#d4ff1a;box-shadow:0 0 10px #d4ff1a"></div><div style="position:absolute;right:10px;bottom:8px;width:18px;height:18px;border-radius:50%;background:#c49a6c"></div>',
+    editorial: '<div style="position:absolute;left:8px;top:8px;font:700 26px \'Toki Playfair\',Didot,Georgia,serif;letter-spacing:-.05em;color:#060606;transform:scaleY(1.2);transform-origin:0 0">TOKI</div><div style="position:absolute;left:8px;right:8px;top:6px;height:1px;background:#060606"></div><div style="position:absolute;left:8px;bottom:8px;width:44px;height:10px;background:#016030"></div>',
+    spritz: '<div style="position:absolute;left:8px;top:6px;font:800 24px \'Toki Bricolage XB\',Impact,sans-serif;letter-spacing:-.04em;color:#dff051">SPRI<span style="color:#005a48">TZ</span></div><svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:14px"><path d="M0 10 C20 0 40 20 60 10 S90 4 100 8 V20 H0Z" fill="#fbf3e4"/></svg><div style="position:absolute;right:8px;bottom:12px;width:22px;height:22px;border-radius:50%;background:#dff051"></div>',
+    drift: '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#ffd21a;box-shadow:0 0 8px #ffd21a"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#ffd21a">DRIFT</span></div>',
     racing: '<div style="position:absolute;right:14px;top:-4px;bottom:-4px;width:22px;filter:blur(5px);background:linear-gradient(90deg,transparent,#e0202e,transparent)"></div><div style="position:absolute;left:10px;top:14px;line-height:.9;font:700 20px \'Toki Playfair\',Georgia,serif;color:#d8202c;letter-spacing:.02em">BUILT<br><span style="color:#f4efe6;font-size:12px;letter-spacing:.12em">DIFFERENTLY</span></div>',
     studio: '<svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:16px"><path d="M0 0H100V6Q90 9 80 6T60 7T40 5T20 8T0 6Z" fill="#8b3dff"/><rect x="22" y="4" width="4" height="12" rx="2" fill="#8b3dff"/><rect x="64" y="4" width="3" height="9" rx="1.5" fill="#8b3dff"/></svg><div style="position:absolute;left:0;right:0;top:22px;text-align:center;font:24px \'Toki Archivo\',Impact,sans-serif;letter-spacing:-.04em;color:#121212">CREATIVE</div><div style="position:absolute;left:50%;bottom:6px;width:42px;height:9px;margin-left:-21px;border-radius:50%;background:#8b3dff"></div>',
     dark: '<div style="position:absolute;left:10px;top:12px;right:40%;height:8px;border-radius:4px;background:#3a3c42"></div><div style="position:absolute;left:10px;top:26px;right:55%;height:8px;border-radius:4px;background:#8fd1c1"></div>',
@@ -3276,6 +3462,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.21', '01.12.2026', ['Neue Designs: Giftlimette, Editorial, Spritzig, Rennsport-Gelb', 'Toki-Logo passt sich jedem Design farblich an', 'Designs Standard, Schwarz/Weiß, Blau, Grün und Rot-Weiß Arena entfernt']],
     ['2.20', '01.12.2026', ['Neue Designs: Racing Green und Creative Studio', 'Design-Probe: „Zurück“ führt direkt in die Design-Übersicht']],
     ['2.19', '01.12.2026', ['Mehrarbeit wieder voll (Grundvergütung + Zuschläge) inkl. Netto', 'Zeitkonto wird zum Monatsende auf maximal 35 h gekürzt']],
     ['2.18', '01.12.2026', ['Gehalt: Toki lernt nicht mehr aus Abrechnungen (nur noch Vergleich) – Netto wieder wie vorher', 'Zeitkonto: Tage bis zum Stichtag des Stands werden nie doppelt abgezogen', 'Monatswechsel in der Woche: ZK-Tage und Plus werden je Monat getrennt verrechnet']],
@@ -3309,7 +3496,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   // ---------- Speicher ----------
   const norm = (d) => {
     const settings = C.merge(C.defaults(), d.settings || {});
-    if (!THEME_IDS.includes(settings.theme)) settings.theme = 'standard';
+    if (!THEME_IDS.includes(settings.theme)) settings.theme = 'dark';
     const absences = (d.absences || []).map((a) => (a.created ? a : { ...a, created: Date.now() }));
     const meta = d.meta || {};
     // Einmalig: „nur Zuschläge“ kam aus dem Lernen aus Abrechnungen (abgeschafft) → Mehrarbeit wieder voll rechnen
@@ -3321,17 +3508,16 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     ['light', 'Light Mode', 'linear-gradient(135deg,#ffffff 0 55%,#2fae78 55%)'],
     ['gold', 'Premium Gold', 'linear-gradient(135deg,#151516 0 55%,#d4af5f 55% 70%,#151516 70%)'],
     ['eco', 'Natur & Eco', 'radial-gradient(circle at 85% 10%,#a9b99a 0 28%,transparent 29%),radial-gradient(circle at 5% 100%,#7b5d43 0 30%,transparent 31%),#ebe2ce'],
-    ['standard', 'Standard', 'linear-gradient(135deg,oklch(55% .15 45) 0 50%,oklch(97% .015 80) 50%)'],
-    ['sw', 'Schwarz/Weiß', 'linear-gradient(135deg,#111 0 50%,#fff 50%)'],
-    ['blau', 'Blau', 'linear-gradient(135deg,oklch(50% .18 255) 0 50%,oklch(98% .01 250) 50%)'],
-    ['gruen', 'Grün', 'linear-gradient(135deg,oklch(52% .14 150) 0 50%,oklch(98% .015 150) 50%)'],
-    ['arena', 'Rot-Weiß Arena', 'radial-gradient(120% 90% at 50% 120%,#e2233a 0 45%,transparent 46%),linear-gradient(#2a3a72,#0a0f24)'],
     ['neon', 'Neon City', 'radial-gradient(circle at 50% 75%,#ffcf5a 0 14%,transparent 15%),linear-gradient(#1a0b3a,#7a1d7a 60%,#ff6a3d)'],
     ['dorf', 'Auswechselspieler', 'linear-gradient(#8fd0ff 0 55%,#3f9b4b 55%)'],
     ['werk', 'Werkhalle', 'linear-gradient(#1b222c,#39434f 70%,#20252c 70%)'],
     ['schrank', 'Schaltschrank', 'linear-gradient(#d6d9d5,#cfd2cf)'],
     ['xmas', 'Weihnachten', 'linear-gradient(#0e1a3d,#3c5a8f)'],
     ['noel', 'Goldene Weihnacht', 'radial-gradient(90% 60% at 50% 0,rgb(212 175 95/.35),transparent 60%),linear-gradient(#0b2419,#04100b)'],
+    ['limette', 'Giftlimette', 'radial-gradient(circle at 78% 70%,#d4ff1a 0 16%,transparent 17%),linear-gradient(135deg,#9a9d9b,#838684)'],
+    ['editorial', 'Editorial', 'linear-gradient(90deg,#fdfdfd 0 58%,#060606 58% 59%,#fdfdfd 59% 79%,#060606 79% 80%,#fdfdfd 80%),#fdfdfd'],
+    ['spritz', 'Spritzig', 'radial-gradient(120% 40% at 50% 110%,#fbf3e4 0 50%,transparent 51%),radial-gradient(circle at 80% 30%,#dff051 0 14%,transparent 15%),#fd5208'],
+    ['drift', 'Rennsport-Gelb', 'linear-gradient(170deg,transparent 0 30%,#ffd21a 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
     ['racing', 'Racing Green', 'radial-gradient(40% 90% at 78% 40%,rgb(179 18 30/.75),transparent 70%),linear-gradient(#0b2a1c,#171717)'],
     ['studio', 'Creative Studio', 'radial-gradient(circle at 70% 80%,#8b3dff 0 22%,transparent 23%),#f6d906'],
     ['fryer', 'Airfryer', 'repeating-linear-gradient(0deg,#f8e2b5 0 14px,#f1d49c 14px 16px)'],
@@ -3344,6 +3530,8 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   /** Designs im Unterordner „Feiertage“ */
   const FEST = ['xmas', 'noel', 'lebkuchen', 'markt', 'nordpol'];
   const THEME_IDS = THEMES.map((t) => t[0]);
+  /** Toki-Logo als Inline-SVG: Farben kommen je Design aus --logo-a/--logo-b (Kachel) und --logo-t (T) */
+  const LOGO_SVG = '<svg class="logo" viewBox="15 3 90 88" aria-hidden="true"><defs><linearGradient id="logoShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><rect x="19" y="6" width="82" height="80" rx="15" style="fill:var(--logo-a)"/><rect x="19" y="46" width="82" height="40" rx="15" style="fill:var(--logo-b)"/><rect x="19" y="40" width="82" height="20" style="fill:var(--logo-b);opacity:.5"/><rect x="19" y="6" width="82" height="80" rx="15" fill="url(#logoShade)"/><path d="M37.5 21H80.5V34H65.5V69H52.5V34H37.5Z" style="fill:var(--logo-t)"/></svg>';
   const themeName = (id) => (THEMES.find((x) => x[0] === id) || [])[1] || id;
   // Demo-Modus: erfundene Daten unter eigenem Schlüssel, echte Daten bleiben unberührt, kein Sync
   const DEMO_KEY = 'toki-demo';
@@ -4743,7 +4931,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     document.body.dataset.theme = curTheme();
     const page = { feierabend: pageFeierabend, mehrarbeit: pageMehrarbeit, urlaub: pageUrlaub, netto: pageNetto, einstellungen: pageSettings }[ui.tab] || pageFeierabend;
     const onSet = ui.tab === 'einstellungen';
-    root.innerHTML = `${demo ? '<div class="demobar">🎬 DEMO-MODUS · erfundene Daten <button data-act="demoExit">Beenden</button></div>' : ''}${ui.tryTheme ? `<div class="trybar"><span>🎨 Probe: ${esc(themeName(ui.tryTheme))}</span><span class="bb"><button data-act="themeBack">Zurück</button><button class="go" data-act="themeKeep">Als Standard</button></span></div>` : ''}<div class="top"><div class="brand"><img src="${LOGO}" alt=""><span>TOKI</span></div><button class="iconbtn gearbtn ${onSet ? 'on' : ''}" data-act="tab" data-tab="${onSet ? ui.lastTab || 'feierabend' : 'einstellungen'}" title="${onSet ? 'Einstellungen schließen' : 'Einstellungen'}" aria-label="Einstellungen">${onSet ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' : I.gear}</button></div><div class="page page-${ui.tab}">${page()}</div>`;
+    root.innerHTML = `${demo ? '<div class="demobar">🎬 DEMO-MODUS · erfundene Daten <button data-act="demoExit">Beenden</button></div>' : ''}${ui.tryTheme ? `<div class="trybar"><span>🎨 Probe: ${esc(themeName(ui.tryTheme))}</span><span class="bb"><button data-act="themeBack">Zurück</button><button class="go" data-act="themeKeep">Als Standard</button></span></div>` : ''}<div class="top"><div class="brand">${LOGO_SVG}<span>TOKI</span></div><button class="iconbtn gearbtn ${onSet ? 'on' : ''}" data-act="tab" data-tab="${onSet ? ui.lastTab || 'feierabend' : 'einstellungen'}" title="${onSet ? 'Einstellungen schließen' : 'Einstellungen'}" aria-label="Einstellungen">${onSet ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' : I.gear}</button></div><div class="page page-${ui.tab}">${page()}</div>`;
     document.getElementById('nav').innerHTML = `<div class="in">${NAV.map(([id, l, ic]) => `<button data-act="tab" data-tab="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></button>`).join('')}</div>`;
     if (keepScroll) window.scrollTo(0, y);
     applyTheme();
@@ -4939,7 +5127,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     closePreview();
     const name = themeName(curTheme());
     const pv = document.createElement('div'); pv.id = 'pv'; pv.className = 'pvwrap';
-    pv.innerHTML = `<div class="pvbar"><span>👁 Vorschau · <b>${esc(name)}</b></span><span class="xs">tippen zum Schließen</span></div><div class="pvframe"><div class="pvapp"><div class="top"><div class="brand"><img src="${LOGO}" alt=""><span>TOKI</span></div></div>${pageFeierabend()}</div></div>`;
+    pv.innerHTML = `<div class="pvbar"><span>👁 Vorschau · <b>${esc(name)}</b></span><span class="xs">tippen zum Schließen</span></div><div class="pvframe"><div class="pvapp"><div class="top"><div class="brand">${LOGO_SVG}<span>TOKI</span></div></div>${pageFeierabend()}</div></div>`;
     const fr = pv.querySelector('.pvframe');
     const fx = document.getElementById('fx');
     if (fx) { const c = fx.cloneNode(true); c.removeAttribute('id'); c.className = 'pvfx'; fr.prepend(c); }
