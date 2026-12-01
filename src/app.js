@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.25', '01.12.2026', ['Neu: Erste Schritte – geführte Einrichtung', 'Menüpunkt „Erste Schritte & Hilfe“ (Walkthrough, Demo, Als App speichern)', 'Probleme & Wünsche melden, freiwillige Spende per PayPal', 'Kurzarbeit ohne Monatsauswahl; Mehrarbeit danach automatisch 3 Monate nur Zuschläge', 'Vergangene Sonderzahlung löschen – bleibt im Gehalt', 'FZA/T-Zug nur ganze Tage', 'Gehalt: Mehrarbeit-Details übersichtlicher', 'Splash: by Dani S.']],
     ['2.24', '01.12.2026', ['Designs in Ordnern sortiert (Klassisch, Rennsport, Bunt, Arbeit & Sport, Feiertage)', 'Kontenleiste: „Urlaub gepl.“ und „Urlaub in…“ mit pastellgelbem Punkt']],
     ['2.23', '01.12.2026', ['Kontenleiste läuft immer nach rechts durch, ohne Hüpfen', 'Wechselintervall 3 oder 5 s (unter den Designs)', '„Nächster Urlaub“ in T']],
     ['2.22', '01.12.2026', ['Feierabend: zweite Kontenleiste (Urlaub verplant, Nächster Urlaub, T-Zug) – wechselt alle 3 s oder per Wischen', 'Rennsport-Gelb in vier weiteren Farben', 'Entgeltabrechnung wird nur noch abgelegt (keine Kontrolle)']],
@@ -48,7 +49,7 @@
     const meta = d.meta || {};
     // Einmalig: „nur Zuschläge“ kam aus dem Lernen aus Abrechnungen (abgeschafft) → Mehrarbeit wieder voll rechnen
     if (!meta.nurZReset) { settings.lohn.mehrNurZuschlag = false; meta.nurZReset = 1; }
-    return { meta, settings, entries: d.entries || {}, absences, kontingent: d.kontingent || {}, nach: d.nach || [], pref: d.pref || {}, abrechnungen: d.abrechnungen || {}, nachweise: d.nachweise || {} };
+    return { meta, settings, entries: d.entries || {}, absences, kontingent: d.kontingent || {}, nach: d.nach || [], pref: d.pref || {}, abrechnungen: d.abrechnungen || {}, nachweise: d.nachweise || {}, sonderArchiv: d.sonderArchiv || [] };
   };
   const THEMES = [
     ['dark', 'Dark', 'linear-gradient(135deg,#2a2c31 0 50%,#1b1c20 50%)'],
@@ -278,6 +279,21 @@
   const absAt = (d) => { const a = calc.absMap.get(d); return a && !a.fromEntry ? a : null; };
 
   // ---------- Toast, Dialog ----------
+  /** Hinweis einmal je Kurzarbeits-Block: Mehrarbeit wird bis 3 Monate danach nur mit Zuschlägen ausgezahlt */
+  function kurzHinweis(days, kmVor) {
+    const neu = [...new Set(days.map((d) => d.slice(0, 7)))].filter((m) => !kmVor.has(m)).sort();
+    const shown = (st.meta.kurzHinweis ||= []);
+    // neuer Block = Monat, dessen Vormonat noch keine Kurzarbeit hatte und der noch nicht angekündigt wurde
+    const block = neu.filter((m) => !shown.includes(m) && !kmVor.has(C.prevMonth(m)) && !neu.includes(C.prevMonth(m)));
+    if (!block.length) return;
+    shown.push(...neu); save();
+    const last = [...new Set([...kmVor, ...neu])].sort().filter((m) => m >= block[0]).reduce((a, m) => (m === shiftMonth(a, 1) ? m : a), block[0]);
+    const voll = shiftMonth(last, 3);
+    setTimeout(() => sheet(`<h3>📉 Kurzarbeit eingetragen</h3>
+      <p>Gut zu wissen: Nach Kurzarbeit wird genehmigte Mehrarbeit erst nach <b>3 Monaten</b> wieder voll ausgezahlt.</p>
+      <p class="small">Bis dahin bekommst du nur die <b>Zuschläge</b> (25 % / 50 %). Die Grundstunden gehen aufs Konto <b>Mehrarbeit zur Verrechnung</b>. Toki stellt das automatisch um – voll gerechnet wird wieder ab <b>${monthName(voll)}</b>.</p>
+      <button class="btn mt" data-act="close">Alles klar</button>`), 350);
+  }
   function toast(msg, ms = 2200, cls = '') {
     document.querySelectorAll('.toast').forEach((t) => t.remove());
     const t = document.createElement('div'); t.className = `toast ${cls}`; t.textContent = msg; document.body.appendChild(t);
@@ -338,6 +354,93 @@
       sheetOnClose = () => setTimeout(() => URL.revokeObjectURL(url), 1000);
     }).catch(() => toast('⚠ PDF konnte nicht geladen werden', 2500));
   }
+
+
+  // ---------- Erste Schritte: geführte Einrichtung aller wichtigen Einstellungen ----------
+  const ERSTE = () => {
+    const s = S(), y = Number(today.slice(0, 4)), m = C.ym(today), jc = () => ((s.urlaub.jahre ||= {})[y] ||= {});
+    const wn = (s.lohn.sonder || []).find((x) => /weihnacht/i.test(x.name || ''));
+    return [
+      { e: '👋', t: 'Willkommen bei Toki!', x: 'In ca. 2 Minuten ist Toki startklar. Ich frag dich kurz das Wichtigste ab – jeden Schritt kannst du überspringen und später in den Einstellungen nachholen.', lock: 'Keine Sorge, alles bleibt nur auf deinem Handy.', f: [] },
+      { e: '💶', t: 'Dein Grundgehalt', x: 'Brutto pro Monat <b>inklusive fester Zulagen</b> – steht oben auf deiner Abrechnung. Daraus rechnet Toki deinen Stundenlohn, die Mehrarbeit, das Urlaubsgeld und dein Netto.', lock: 'Ohne die Zahl bleibt der Gehaltsrechner leider stumm. 🙊', f: [{ l: 'Grundgehalt brutto (€/Monat)', k: 'num', ph: 'z. B. 3.600', get: () => s.lohn.grundlohn, set: (v) => (s.lohn.grundlohn = v) }] },
+      { e: '⏱', t: 'Arbeitszeit', x: 'Deine Wochenstunden bestimmen das Tagessoll – alles darüber ist Mehrarbeit. Brotzeit und Mittag zieht Toki automatisch von der Anwesenheit ab.', f: [
+        { l: 'Wochenstunden', k: 'num', ph: '35', get: () => s.arbeit.wochenstunden, set: (v) => (s.arbeit.wochenstunden = v) },
+        { l: 'Brotzeit (min)', k: 'num', ph: '15', get: () => s.arbeit.brotzeit, set: (v) => (s.arbeit.brotzeit = v) },
+        { l: 'Mittag (min)', k: 'num', ph: '30', get: () => s.arbeit.mittag, set: (v) => (s.arbeit.mittag = v) }] },
+      { e: '🗺', t: 'Bundesland', x: 'Wegen der <b>Feiertage</b> (die zählen nicht als Arbeitstag) und dem Kirchensteuer-Satz.', lock: 'Bayern hat die meisten Feiertage – nur so als Fun Fact. 😉', f: [{ l: 'Bundesland', k: 'sel', opts: Object.entries(C.LAENDER), get: () => s.arbeit.land, set: (v) => (s.arbeit.land = v) }] },
+      { e: '🧾', t: 'Steuer', x: 'Steuerklasse, Kinderfreibetrag und Kirchensteuer stehen auf deiner Abrechnung. Damit wird dein <b>Netto</b> fast auf den Euro genau. Ab Kinderfreibetrag 0,5 gibt’s bei Kurzarbeit 67 % statt 60 %.', f: [
+        { l: 'Steuerklasse', k: 'sel', opts: [1, 2, 3, 4, 5, 6].map((k) => [k, ['I', 'II', 'III', 'IV', 'V', 'VI'][k - 1]]), num: true, get: () => s.steuer.klasse, set: (v) => (s.steuer.klasse = v) },
+        { l: 'Kinderfreibetrag', k: 'num', ph: '0', get: () => s.steuer.kinderFB, set: (v) => (s.steuer.kinderFB = v) },
+        { l: 'Kirchensteuer', k: 'bool', get: () => s.steuer.kirche, set: (v) => (s.steuer.kirche = v) }] },
+      { e: '🏥', t: 'Krankenkasse', x: 'Jede Kasse hat einen eigenen <b>Zusatzbeitrag</b> – der macht im Netto schnell 10–20 € aus.', f: [{ l: 'Krankenkasse', k: 'sel', opts: [['', '– wählen –'], ...C.KASSEN.map(([n]) => [n, n])], get: () => s.steuer.kasse, set: (v) => { s.steuer.kasse = v; const k = C.KASSEN.find((x) => x[0] === v); if (k) s.steuer.kvZusatz = k[1]; s.steuer.geprueft = true; } }] },
+      { e: '📈', t: 'Mehrarbeit (MEA-Kontingent)', x: `Wie viele Stunden Mehrarbeit sind dir für <b>${monthName(m)}</b> genehmigt? Bis zu dieser Grenze wird ausbezahlt (mit 25 %/50 % Zuschlag), alles darüber wandert ins Zeitkonto.`, lock: 'Jeden Monat neu – du findest es im Reiter Mehrarbeit.', f: [{ l: `Genehmigte Stunden ${monthName(m)}`, k: 'num', ph: 'z. B. 20', get: () => st.kontingent[m], set: (v) => (st.kontingent[m] = v) }] },
+      { e: '⏳', t: 'Zeitkonto & FZA', x: 'Dein aktueller Stand von heute (z. B. vom letzten Zeitnachweis). Toki rechnet ab hier weiter – Plus und Minus jeden Tag automatisch.', f: [
+        { l: 'Zeitkonto (h, Minus mit −)', k: 'num', ph: 'z. B. 12,5', get: () => s.zk.stand, set: (v) => { s.zk.stand = v; s.zk.datum = today; s.zk.setAt = Date.now(); } },
+        { l: 'FZA-Konto (h)', k: 'num', ph: 'z. B. 8', get: () => s.urlaub.fzaStand, set: (v) => { s.urlaub.fzaStand = v; s.urlaub.fzaDatum = today; } }] },
+      { e: '🌴', t: 'Urlaub', x: `Dein Jahresanspruch und was <b>${y}</b> noch frei ist. Tarifurlaub gilt bis 31.03. des Folgejahres, T-Zug nur im Kalenderjahr. Daraus kommen Resturlaub, Urlaubsgeld und die Krake 🐙 (Insider).`, f: [
+        { l: 'Tarifurlaub pro Jahr (Tage)', k: 'num', ph: '30', get: () => s.urlaub.tarifTage, set: (v) => (s.urlaub.tarifTage = v) },
+        { l: 'T-Zug pro Jahr (Tage)', k: 'num', ph: '8', get: () => s.urlaub.tzugTage, set: (v) => (s.urlaub.tzugTage = v) },
+        { l: `Tarifurlaub ${y} noch frei`, k: 'num', ph: 'leer = ausrechnen', get: () => jc().rest, set: (v) => { jc().rest = v; jc().restDatum = today; } },
+        { l: `T-Zug ${y} noch frei`, k: 'num', ph: 'leer = ausrechnen', get: () => jc().tzugRest, set: (v) => { jc().tzugRest = v; jc().restDatum ||= today; } }] },
+      { e: '🎄', t: 'Sonderzahlungen – z. B. Weihnachtsgeld', x: 'Beispiel Weihnachtsgeld: kommt einmal im Jahr, meist im <b>November</b>, oft als Faktor vom Monatsentgelt (z. B. <b>0,55</b> = 55 %). Toki rechnet es im richtigen Monat ins Gehalt – inklusive der höheren Steuer auf Einmalzahlungen. Weitere Sonderzahlungen (Prämie, Ergebnisbeteiligung …) legst du später in den Einstellungen an.', lock: 'Spoiler: Vom Weihnachtsgeld bleibt weniger übrig, als man denkt. 🎅', f: [
+        { l: 'Weihnachtsgeld als', k: 'sel', opts: [['faktor', 'Faktor (z. B. 0,55)'], ['betrag', 'Betrag in € (brutto)']], get: () => (wn && Number(wn.wert) ? wn.modus : 'faktor'), set: (v) => (wnGet().modus = v) },
+        { l: 'Wert', k: 'num', ph: 'z. B. 0,55 oder 2.000', get: () => (wn ? wn.wert || '' : ''), set: (v) => (wnGet().wert = v) },
+        { l: 'Monat', k: 'sel', opts: MON.map((mm, j) => [j + 1, mm]), num: true, get: () => (wn ? wn.monat : 11), set: (v) => (wnGet().monat = v) }] },
+      { e: '🗓', t: 'Samstage', x: 'Samstagsstunden, die ins Zeitkonto laufen, zählen bei vielen Tarifen <b>×1,25</b>. Falls das bei dir nicht so ist: ausschalten.', f: [{ l: 'Samstag-Bonus 25 % fürs Zeitkonto', k: 'bool', get: () => s.zk.samstagBonus, set: (v) => (s.zk.samstagBonus = v) }] },
+      { e: '🎉', t: 'Fertig!', x: 'Toki ist startklar und rechnet jetzt mit vollem Potenzial. Trag ab sofort einfach Kommen & Gehen ein – den Rest erledige ich.', lock: 'Tipp: Zeitnachweis-PDFs kannst du im Gehalt unter „Dokumente“ hochladen – dann füllt sich alles von selbst.', f: [], last: true },
+    ];
+    function wnGet() { let x = (s.lohn.sonder || []).find((z) => /weihnacht/i.test(z.name || '')); if (!x) { x = { id: uid(), name: 'Weihnachtsgeld', art: 'einmalig', monat: 11, modus: 'faktor', wert: 0, gruppe: 'grund' }; s.lohn.sonder.push(x); } return x; }
+  };
+  function ersteSchritte(i = 0) {
+    const steps = ERSTE(), st0 = steps[i];
+    const fld = (f, j) => {
+      const v = f.get();
+      if (f.k === 'bool') return `<label class="switch"><span>${f.l}</span><input type="checkbox" data-w="${j}" ${v ? 'checked' : ''}></label>`;
+      if (f.k === 'sel') return `<div><label class="label">${f.l}</label><select class="field" data-w="${j}">${f.opts.map(([a, b]) => `<option value="${esc(String(a))}" ${String(v) === String(a) ? 'selected' : ''}>${esc(String(b))}</option>`).join('')}</select></div>`;
+      return `<div><label class="label">${f.l}</label><input class="field" data-w="${j}" inputmode="decimal" placeholder="${esc(f.ph || '')}" value="${v === undefined || v === null || v === '' || (v === 0 && f.ph && !/^0$/.test(f.ph)) ? '' : esc(deNum(v))}"></div>`;
+    };
+    sheet(`<div class="wiz">
+      <div class="wiz-prog"><i style="width:${Math.round(((i + 1) / steps.length) * 100)}%"></i></div>
+      <p class="xs muted" style="margin:8px 0 0">Erste Schritte · ${i + 1} / ${steps.length}</p>
+      <div class="wiz-e">${st0.e}</div>
+      <h3 style="margin:4px 0 6px">${st0.t}</h3>
+      <p class="small" style="margin:0 0 8px">${st0.x}</p>
+      ${st0.lock ? `<p class="xs muted" style="margin:0 0 10px">${st0.lock}</p>` : ''}
+      <div class="wiz-f">${st0.f.map(fld).join('')}</div>
+      <div class="wiz-nav mt">${i > 0 && !st0.last ? '<button class="btn ghost" id="wzBack">← Zurück</button>' : '<span></span>'}
+        ${st0.f.length ? '<button class="btn ghost" id="wzSkip">Überspringen</button>' : ''}
+        <button class="btn" id="wzNext">${st0.last ? 'Los geht’s 🚀' : i === 0 ? 'Starten' : 'Weiter'}</button></div>
+    </div>`, (el) => {
+      const go = (k) => { closeSheet(); render(); if (k < steps.length) setTimeout(() => ersteSchritte(k), 80); };
+      el.querySelector('#wzNext').addEventListener('click', () => {
+        st0.f.forEach((f, j) => {
+          const inp = el.querySelector(`[data-w="${j}"]`); if (!inp) return;
+          if (f.k === 'bool') f.set(inp.checked);
+          else if (f.k === 'sel') { if (inp.value !== '' || f.opts.some(([a]) => a === '')) f.set(f.num ? Number(inp.value) : inp.value); }
+          else if (inp.value.trim() !== '') f.set(num(inp.value));
+        });
+        if (st0.f.length) save();
+        if (st0.last) { st.meta.ersteFertig = 1; save(); closeSheet(); render(); toast('🎉 Toki ist eingerichtet', 2400, 'ok'); return; }
+        go(i + 1);
+      });
+      const sk = el.querySelector('#wzSkip'); if (sk) sk.addEventListener('click', () => go(i + 1));
+      const bk = el.querySelector('#wzBack'); if (bk) bk.addEventListener('click', () => go(i - 1));
+    });
+  }
+  /** Zum Home-Bildschirm hinzufügen (iOS / Android) */
+  function homeAnleitung() {
+    sheet(`<h3>📲 Toki als App auf den Home-Bildschirm</h3>
+      <p class="small">Toki läuft im Browser – mit einem Symbol auf dem Home-Bildschirm startet es aber wie eine richtige App: Vollbild, ohne Adressleiste.</p>
+      <h4 style="margin:14px 0 6px"> iPhone / iPad (Safari)</h4>
+      <ol class="small steps"><li>Toki in <b>Safari</b> öffnen.</li><li>Unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben ⬆).</li><li>Runterscrollen → <b>„Zum Home-Bildschirm“</b>.</li><li>Name „Toki“ lassen → <b>Hinzufügen</b>.</li></ol>
+      <h4 style="margin:14px 0 6px">🤖 Android (Chrome)</h4>
+      <ol class="small steps"><li>Toki in <b>Chrome</b> öffnen.</li><li>Oben rechts auf <b>⋮</b> tippen.</li><li><b>„Zum Startbildschirm hinzufügen“</b> bzw. <b>„App installieren“</b> wählen.</li><li>Mit <b>Hinzufügen</b> bestätigen.</li></ol>
+      <p class="xs muted mt-s">Deine Daten bleiben dabei auf dem Gerät – das Symbol ist nur eine Abkürzung.</p>
+      <button class="btn mt" data-act="close">Alles klar</button>`);
+  }
+  /** Referenznummer für Rückmeldungen, z. B. TK-261201-4F7Q */
+  const refNr = () => `TK-${today.slice(2, 4)}${today.slice(5, 7)}${today.slice(8, 10)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const SPENDE_URL = 'https://www.paypal.com/donate/?business=sirchdani%40gmail.com&no_recurring=0&item_name=Toki%20%E2%80%93%20danke%21&currency_code=EUR';
 
   // ---------- Walkthrough (läuft im Demo-Modus über die echte App) ----------
   const WALK = [
@@ -1001,7 +1104,7 @@
     if (type === 'fza') return `${H(calc.fzaPlanned, 2)} ≈ ${Math.floor(calc.fzaPlanned / calc.soll)} Tage`;
     if (type === 'tzug') return `${D1(v.tzugRest ?? C.yearCfg(S(), y).tzug)} Tage frei`;
     if (type === 'krank') return `${D1(v.krank || 0)} Tage in ${y}`;
-    if (type === 'kurz') return S().kurz.monat ? `nur ${monthName(S().kurz.monat)}` : 'Monat fehlt';
+    if (type === 'kurz') return `${D1(v.kurz || 0)} Tage in ${y}`;
     return `${D1(v.sonder || 0)} Tage genommen`;
   }
   /** Monatskalender (mit KW-Spalte) – für Urlaub und Datumsauswahl */
@@ -1136,14 +1239,13 @@
       const err = [];
       if (f.type === 'tarif') { const free = Math.max(0, tarifFrei(y, from).frei); if (n > free + 1e-9) warn.push(`Vorsicht: Urlaub vom nächsten Jahr muss verwendet werden – ${D1(n - free)} ${n - free === 1 ? 'Tag wird' : 'Tage werden'} von deinem Tarifurlaub ${y + 1} einbehalten (nur noch ${D1(free)} Tage frei in ${y}).`); }
       if (f.type === 'tzug') { const free = (vac[y] || {}).tzugRest ?? C.yearCfg(s, y).tzug; if (from.slice(0, 4) !== to.slice(0, 4)) err.push('T-Zug-Tage gelten nur innerhalb eines Kalenderjahres.'); if (n > free + 1e-9) err.push(`Das geht nicht: Nur noch ${D1(Math.max(0, free))} T-Zug-${free === 1 ? 'Tag' : 'Tage'} in ${y} frei – ins Minus geht T-Zug nicht.`); }
-      if (f.type === 'kurz') { if (!s.kurz.monat) err.push('Für Kurzarbeit fehlt der Monat (Einstellungen → Mehrarbeit & Zeitkonto).'); else if (days.some((d) => d.slice(0, 7) !== s.kurz.monat)) err.push(`Kurzarbeit ist nur für ${monthName(s.kurz.monat)} eingestellt.`); }
       if (f.type === 'zk' && calc.zkPlanned - n * calc.soll < s.zk.min) warn.push(`Zeitkonto ginge unter ${s.zk.min} h (${sH(calc.zkPlanned - n * calc.soll)}).`);
       if (f.type === 'fza' && calc.fzaPlanned - n * calc.soll < 0) warn.push(`FZA-Konto reicht nicht (${H(calc.fzaPlanned - n * calc.soll, 2)}).`);
       const hard = clash.length > 0 || !days.length || err.length > 0;
       el.innerHTML = `<h3>Urlaub eintragen</h3>
         <p class="small"><b>${from === to ? dLong(from) : `${dLong(from)} – ${dLong(to)}`}</b><br><span class="muted">${D1(n)} Urlaubstag${n === 1 ? '' : 'e'} (ohne Wochenende & Feiertage${days.some((d) => C.halfDay(d, s)) ? ', Heiligabend/Silvester als ½ Tag' : ''})</span></p>
         <div class="typepick mt">${Object.entries(C.TYPES).filter(([k]) => k !== 'kurz' || s.kurz.aktiv).map(([k, t]) => `<button aria-pressed="${f.type === k}" data-t="${k}"><span class="tdot ${k}"></span><span>${t.label}<small>${typeAvail(k, y)}</small></span></button>`).join('')}</div>
-        ${days.length === 1 ? `<label class="switch mt-s"><span>Nur halber Tag</span><input type="checkbox" id="halfc" ${f.half ? 'checked' : ''}></label>` : ''}
+        ${days.length === 1 && ['tarif', 'zk'].includes(f.type) ? `<label class="switch mt-s"><span>Nur halber Tag</span><input type="checkbox" id="halfc" ${f.half ? 'checked' : ''}></label>` : ''}
         <div id="halfErr"></div>
         <input class="field mt-s" id="note" placeholder="Notiz (optional)" value="${esc(f.note)}">
         ${f.type === 'tarif' && s.lohn.zeigen && ugTag ? `<p class="small mt-s">Urlaubsgeld: <b>${EUR(n * ugTag)}</b> (${D1(n)} × ${EUR(ugTag)})</p>` : ''}
@@ -1154,7 +1256,7 @@
         ${worked.length ? `<div class="notice warn">An ${worked.length} Tag(en) ist schon Arbeitszeit gespeichert – die wird für diese Tage nicht mehr gezählt.</div>` : ''}
         ${err.map((w) => `<div class="notice danger">${esc(w)}</div>`).join('')}${warn.map((w) => `<div class="notice warn">${esc(w)}</div>`).join('')}
         <div class="grid2 mt"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn" id="saveAbs" ${hard ? 'disabled' : ''}>Eintragen</button></div>`;
-      el.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { f.type = b.dataset.t; f.note = el.querySelector('#note').value; draw(el); }));
+      el.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { f.type = b.dataset.t; if (!['tarif', 'zk'].includes(f.type)) f.half = false; f.note = el.querySelector('#note').value; draw(el); }));
       const hc = el.querySelector('#halfc'); if (hc) hc.addEventListener('change', () => { f.half = hc.checked; f.note = el.querySelector('#note').value; draw(el); });
       el.querySelector('#saveAbs').addEventListener('click', () => {
         if (f.half && days.length === 1 && !['tarif', 'zk'].includes(f.type)) {
@@ -1163,8 +1265,10 @@
         }
         const note = el.querySelector('#note').value.trim();
         const doSave = () => {
-          st.absences.push({ id: uid(), created: Date.now(), from, to, type: f.type, half: f.half && days.length === 1, note });
+          const kmVor = C.kurzMonate(calc.absMap);
+          st.absences.push({ id: uid(), created: Date.now(), from, to, type: f.type, half: f.half && days.length === 1 && ['tarif', 'zk'].includes(f.type), note });
           ui.sel = null; save(); sheetOnClose = null; closeSheet(); toast(`✓ ${C.TYPES[f.type].label} eingetragen`); render();
+          if (f.type === 'kurz') kurzHinweis(days, kmVor);
         };
         const free = Math.max(0, tarifFrei(y, from).frei), n = cost();
         if (f.type === 'tarif' && n > free + 1e-9) {
@@ -1326,12 +1430,13 @@
     const mp = C.monthPay(st, calc, m, modus);
     const mo = Number(m.slice(5, 7));
     const kp = C.kurzPlan(st, calc.absMap);
-    const mavRow = kp.rest > 0 ? `<div class="mav"><dt>Mehrarbeit zur Verrechnung (Konto, noch nicht ausbezahlt)</dt><dd>${H(kp.rest)} · ${nf(kp.rest * calc.rate)} €</dd></div>` : '';
+    const mrow = (t, d, v, cls = '') => `<div class="mrow ${cls}"><div class="ml"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</div><dd>${v}</dd></div>`;
+    const mavRow = kp.rest > 0 ? mrow('Mehrarbeit zur Verrechnung', `Konto, noch nicht ausbezahlt · ${H(kp.rest)}`, `${nf(kp.rest * calc.rate)} €`, 'mav') : '';
     const lines = mp.lines.map((l) => ({
       k: esc(l.k), v: l.v, cls: l.extra ? 'hl25' : '',
-      sub: l.mehr ? `${l.nurZ ? `<div><dt>Grundstunden ${H(l.mehr.mehr)}</dt><dd>→ Konto zur Verrechnung</dd></div>` : `<div><dt>Grundvergütung ${H(l.mehr.mehr)} × ${nf(calc.rate)} €</dt><dd>${nf(l.mehr.pay.base)} €</dd></div>`}<div><dt>Zuschlag 25 % · ${H(l.mehr.pay.h25)}</dt><dd>${nf(l.mehr.pay.z25)} €</dd></div><div><dt>Zuschlag 50 % · ${H(l.mehr.pay.h50)}</dt><dd>${nf(l.mehr.pay.z50)} €</dd></div>${mavRow}` : '',
+      sub: l.mehr ? `${l.nurZ ? mrow('Grundstunden', `${H(l.mehr.mehr)} · nach Kurzarbeit nur Zuschläge`, '→ Konto') : mrow('Grundvergütung', `${H(l.mehr.mehr)} × ${nf(calc.rate)} €`, `${nf(l.mehr.pay.base)} €`)}${mrow('Zuschlag 25 %', H(l.mehr.pay.h25), `${nf(l.mehr.pay.z25)} €`)}${mrow('Zuschlag 50 %', H(l.mehr.pay.h50), `${nf(l.mehr.pay.z50)} €`)}${mavRow}` : '',
     }));
-    if (mavRow && !mp.lines.some((l) => l.mehr)) lines.push({ k: 'Mehrarbeit', v: 0, cls: 'hl25', sub: `<div><dt>In diesem Monat keine bezahlte Mehrarbeit</dt><dd></dd></div>${mavRow}` });
+    if (mavRow && !mp.lines.some((l) => l.mehr)) lines.push({ k: 'Mehrarbeit', v: 0, cls: 'hl25', sub: `${mrow('In diesem Monat keine bezahlte Mehrarbeit', '', '')}${mavRow}` });
     // fehlende Angaben
     const miss = [];
     if (!s.steuer.geprueft) miss.push(`Steuerdaten noch nicht geprüft – gerechnet wird mit StKl ${['I', 'II', 'III', 'IV', 'V', 'VI'][s.steuer.klasse - 1]}, KV-Zusatz ${nf(s.steuer.kvZusatz, 2)} %, ${s.steuer.kirche ? 'mit' : 'ohne'} Kirchensteuer.`);
@@ -1432,6 +1537,7 @@
       ${x.art === 'einmalig' ? `<select class="field sm" data-sonder="${i}.monat">${MON.map((mm, j) => `<option value="${j + 1}" ${Number(x.monat) === j + 1 ? 'selected' : ''}>im ${mm}</option>`).join('')}</select>` : '<span></span>'}</div>
       <div class="grid2"><select class="field sm" data-sonder="${i}.modus" data-struct="1"><option value="betrag" ${x.modus === 'betrag' ? 'selected' : ''}>Betrag in € (brutto)</option><option value="faktor" ${x.modus === 'faktor' ? 'selected' : ''}>Faktor × Grundlohn</option></select>
       <input class="field sm" inputmode="decimal" data-sonder="${i}.wert" value="${esc(deNum(x.wert))}" placeholder="${x.modus === 'faktor' ? 'z. B. 0,55' : 'z. B. 2.300'}"></div>
+      ${x.art === 'einmalig' && Number(x.wert) && Number(x.monat) < Number(today.slice(5, 7)) ? `<div class="notice info" style="margin:0">✓ <div>${MON[Number(x.monat) - 1]} ${today.slice(0, 4)} ist vorbei. Du kannst die Sonderzahlung löschen – im Gehalt ${today.slice(0, 4)} bleibt sie gespeichert. <button class="btn sm soft mt-s" data-act="delSonder" data-i="${i}">Löschen, im Gehalt behalten</button></div></div>` : ''}
       <div><label class="label">Gezahlt mit</label><select class="field sm" data-sonder="${i}.gruppe" data-struct="1"><option value="mehr" ${C.sonderGruppe(x) === 'mehr' ? 'selected' : ''}>der Mehrarbeit (Netto Mehrarbeit)</option><option value="grund" ${C.sonderGruppe(x) === 'grund' ? 'selected' : ''}>dem Grundlohn (Netto Grundgehalt)</option></select></div>
       <div class="hint">${x.modus === 'faktor' ? `Faktor × Grundgehalt${C.monatsentgelt(s) ? ` = ${EUR(num(x.wert) * C.monatsentgelt(s))} brutto` : ''}` : 'Bruttobetrag in Euro'}</div>
     </div>`).join('');
@@ -1473,7 +1579,7 @@
       <div class="hint">Wird im Gehalt bei der Mehrarbeit angezeigt (Stunden × Stundenlohn). Bei Kurzarbeit werden zuerst je Tag 7 volle Stunden davon genommen. Auszahlen: unter <b>Verdienst</b>.</div>
       <div class="subh">📉 Kurzarbeit</div>
       ${sw('Kurzarbeit', 'kurz.aktiv', s.kurz.aktiv, 'Dann kannst du Kurzarbeit in der Urlaubsplanung eintragen')}
-      ${s.kurz.aktiv ? `<div><label class="label">Für welchen Monat?</label>${monthSel('kurz.monat', s.kurz.monat, shiftMonth(C.ym(today), -12), 25)}${!s.kurz.monat ? '<div class="hint neg">Bitte den Monat angeben – erst dann lässt sich Kurzarbeit eintragen.</div>' : ''}</div>
+      ${s.kurz.aktiv ? `<div class="hint">Kurzarbeit trägst du tageweise in der Urlaubsplanung ein – auch über mehrere Monate. Danach wird Mehrarbeit automatisch 3 Monate lang nur mit Zuschlägen ausgezahlt.</div>
       <div class="hint">Je Kurzarbeitstag: ${Number(s.steuer.kinderFB) >= 0.5 ? '67 %' : '60 %'} vom Tagesgehalt (${nf(C.stundenlohn(s) * C.tagessoll(s))} €) – 67 % ab einem Kinderfreibetrag von 0,5. Steht auf dem Konto Mehrarbeit zur Verrechnung noch mindestens 7 h, werden stattdessen 7 h davon genommen.</div>` : ''}
       <div class="subh">🌴 Urlaub</div><div class="between"><span class="label" style="margin:0">Jahr wählen ${info('urlaubsjahr')}</span></div>
       <div class="minirow mt-s">${[curY - 1, curY, curY + 1, curY + 2].map((yy) => `<button class="chip" aria-pressed="${yy === Y}" data-act="setYear" data-y="${yy}">${yy}</button>`).join('')}</div>
@@ -1496,7 +1602,7 @@
       <div class="grid2">${fld(`Geburtsjahr ${info('alter')}`, 'steuer.geburtsjahr', s.steuer.geburtsjahr || '', 'inputmode="numeric" placeholder="z. B. 1990"')}<div></div></div>
       ${sw('Kirchensteuer', 'steuer.kirche', s.steuer.kirche)}${sw('Freiwillig gesetzlich versichert', 'steuer.freiwillig', s.steuer.freiwillig, 'Einkommen über der Versicherungspflichtgrenze: Beitrag wird abgeführt, Arbeitgeber zahlt Zuschuss – unterm Strich gleich, Anzeige wie auf deiner Abrechnung')}
       ${!s.steuer.geprueft ? '<button class="btn soft sm" data-act="steuerOk">✓ Angaben stimmen so</button>' : '<p class="xs muted">✓ Steuerdaten geprüft</p>'}
-      ${sw('Mehrarbeit: nur Zuschläge auszahlen', 'lohn.mehrNurZuschlag', s.lohn.mehrNurZuschlag, 'Nur relevant bei Kurzarbeit, die weniger als 3 Monate vorbei ist: dann werden nur die Zuschläge ausgezahlt, die Grundstunden gehen aufs Konto Mehrarbeit zur Verrechnung.')}
+      ${(() => { const km = [...C.kurzMonate(calc.absMap)].sort(); const nz = C.nurZuschlag(st, C.ym(today), calc.absMap); return `<label class="switch"><span>Mehrarbeit: nur Zuschläge auszahlen<br><span class="xs muted">Automatisch: im Kurzarbeitsmonat und den 2 Monaten danach werden nur die Zuschläge ausgezahlt, die Grundstunden gehen aufs Konto Mehrarbeit zur Verrechnung. ${km.length ? `Kurzarbeit eingetragen: ${km.map(monthName).join(', ')}.` : 'Keine Kurzarbeit eingetragen – Mehrarbeit wird voll gerechnet.'}</span></span><input type="checkbox" disabled ${nz ? 'checked' : ''}></label>`; })()}
       <button class="btn mt" data-act="steuerKlaerung">🧾 Steuererklärung</button>`)}
     ${sec('konto', `${Sync.code ? '☁ ' : ''}Synchronisation Endgeräte${Sync.code ? ` <span class="syncdot ${sync.status}"></span>` : ''}`, '<div id="syncinfo">' + syncInfoHtml() + '</div>')}
     ${sec('daten', 'Datentransport', `<p class="small muted">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Für Handy ↔ PC: hier exportieren und am anderen Gerät importieren.</p>
@@ -1510,9 +1616,19 @@
       ${sw('Entgeltabrechnungen speichern', 'dokumente.lohn', s.dokumente.lohn, 'Bleiben nur auf diesem Gerät, werden nicht synchronisiert')}
       ${Ablage.count() ? `<p class="xs muted">${Ablage.count()} PDF${Ablage.count() === 1 ? '' : 's'} gespeichert.</p><button class="btn ghost sm" data-act="pdfClear">Gespeicherte PDFs löschen</button>` : ''}
       <button class="btn danger mt" data-act="reset">Alle Daten löschen</button>`)}
+    ${sec('start', 'Erste Schritte & Hilfe', `<div class="helpgrid">
+        <button class="helpbtn" data-act="erste"><span>🧭</span><b>Erste Schritte</b><small>Alle wichtigen Einstellungen geführt einrichten</small></button>
+        <button class="helpbtn" data-act="walk"><span>👀</span><b>Walkthrough</b><small>Kurze Tour durch alle Reiter (mit Demo-Daten)</small></button>
+        ${demo ? '' : '<button class="helpbtn" data-act="demoLogin"><span>🎬</span><b>Demo-Modus</b><small>Toki mit erfundenen Daten ausprobieren</small></button>'}
+        <button class="helpbtn" data-act="homeAnl"><span>📲</span><b>Als App speichern</b><small>Auf den Home-Bildschirm – iPhone & Android</small></button>
+      </div>`)}
     ${demo ? '<button class="btn danger big mt" data-act="demoExit">🎬 Demo-Modus verlassen</button>' : ''}
-    <p class="xs muted onbg" style="text-align:center">Toki · Feierabend, Mehrarbeit & Urlaub · v${RELEASES[0][0]}</p>
-    <p style="text-align:center;margin:-4px 0 0"><button class="demolink" data-act="walk">Walkthrough</button>${demo ? '' : '<span class="demolink" style="cursor:default">·</span><button class="demolink" data-act="demoLogin">Demo</button>'}</p>`;
+    <div class="card supportcard mt">
+      <button class="btn soft" data-act="feedback">✉️ Probleme & Wünsche melden</button>
+      <a class="btn paypal mt-s" href="${SPENDE_URL}" target="_blank" rel="noopener">💛 Gefällt dir Toki? Spenden via PayPal</a>
+      <p class="xs muted" style="text-align:center;margin:8px 0 0">Toki bleibt für immer kostenlos – ich schwöre! 🤣 Eine Spende ist komplett freiwillig.</p>
+    </div>
+    <p class="xs muted onbg" style="text-align:center">Toki · Feierabend, Mehrarbeit & Urlaub · v${RELEASES[0][0]}</p>`;
   }
 
   // ---------- Render ----------
@@ -1571,6 +1687,13 @@
     syncNow: () => syncNow(true),
     kEdit: () => { ui.kEdit = true; render(); const i = document.getElementById('kont'); if (i) { i.focus(); i.select(); } },
     kDone: () => { ui.kEdit = false; render(); },
+    erste: () => ersteSchritte(0),
+    homeAnl: () => homeAnleitung(),
+    feedback: () => {
+      const ref = refNr();
+      const body = `Hallo Dani,\n\n[Beschreibe hier dein Problem oder deinen Wunsch]\n\n\n---\nReferenz: ${ref}\nToki v${RELEASES[0][0]} · Design: ${themeName(curTheme())} · ${navigator.userAgent.includes('iPhone') ? 'iPhone' : navigator.userAgent.includes('Android') ? 'Android' : 'Browser'}`;
+      location.href = `mailto:sirchdani@gmail.com?subject=${encodeURIComponent(`Probleme & Wünsche Toki – ${ref}`)}&body=${encodeURIComponent(body)}`;
+    },
     demoLogin: () => confirmBox('Demo-Modus', 'Wirklich in den fiktiven Demo-Modus wechseln? Deine echten Daten bleiben unberührt und kommen beim Verlassen zurück.', 'Ja, Demo starten', () => setDemo(true), false),
     demoExit: () => { walkEnd(); setDemo(false); },
     krake: (t) => krake(Number(t.dataset.n) || 0),
@@ -1697,7 +1820,15 @@
     steuerOk: () => { S().steuer.geprueft = true; save(); render(); },
     saveAll: () => { save(); render(); toast(storageOk ? '✓ Alle Einstellungen gespeichert' : '⚠ Speichern im Browser nicht möglich – bitte exportieren', 2600, storageOk ? 'ok' : ''); },
     addSonder: () => { S().lohn.sonder.push({ id: uid(), name: '', art: 'einmalig', monat: 12, modus: 'betrag', wert: 0 }); save(); render(); },
-    delSonder: (t) => { S().lohn.sonder.splice(Number(t.dataset.i), 1); save(); render(); },
+    delSonder: (t) => {
+      const x = S().lohn.sonder[Number(t.dataset.i)];
+      // Einmalige Zahlung, deren Monat dieses Jahr schon vorbei ist: fürs Gehalt dieses Jahres archivieren
+      if (x && x.art === 'einmalig' && Number(x.wert) && Number(x.monat) < Number(today.slice(5, 7))) {
+        st.sonderArchiv = [...(st.sonderArchiv || []), { ...x, gruppe: C.sonderGruppe(x), jahr: Number(today.slice(0, 4)) }];
+        toast(`✓ Gelöscht – im Gehalt ${today.slice(0, 4)} bleibt ${x.name || 'die Sonderzahlung'} erhalten`, 2800, 'ok');
+      }
+      S().lohn.sonder.splice(Number(t.dataset.i), 1); save(); render();
+    },
     export: async () => {
       const data = JSON.stringify({ app: 'Toki', v: 1, exported: new Date().toISOString(), ...st }, null, 1);
       const filename = `toki-daten-${today}.json`;
@@ -1889,5 +2020,21 @@
     }).catch(() => {});
   }
   setTimeout(checkUpdate, 1500);
+  // Erstes Öffnen: Einrichtung/Tour anbieten (nur einmal; wer schon Daten hat, wird nicht gefragt)
+  (() => {
+    const K = 'toki-start-angeboten';
+    let done; try { done = localStorage.getItem(K); } catch { done = '1'; }
+    if (done || demo || login) return;
+    try { localStorage.setItem(K, '1'); } catch {}
+    const fresh = !Object.keys(st.entries).length && !st.absences.length && !Number(S().lohn.grundlohn);
+    if (!fresh) return;
+    setTimeout(() => sheet(`<div style="text-align:center"><div class="wiz-e">👋</div><h3 style="margin:6px 0">Hi, schön dass du da bist!</h3>
+      <p class="small">Soll ich dir Toki kurz zeigen? Mit <b>Erste Schritte</b> richtest du in 2 Minuten alles ein, der <b>Walkthrough</b> zeigt dir die App mit Demo-Daten.</p></div>
+      <button class="btn mt" id="ofErste">🧭 Erste Schritte</button><button class="btn soft mt-s" id="ofWalk">👀 Walkthrough</button><button class="btn ghost mt-s" id="ofNo">Nein danke</button>`, (el) => {
+      el.querySelector('#ofErste').addEventListener('click', () => { closeSheet(); setTimeout(() => ersteSchritte(0), 80); });
+      el.querySelector('#ofWalk').addEventListener('click', () => { closeSheet(); setDemo(true); setTimeout(walkStart, 400); });
+      el.querySelector('#ofNo').addEventListener('click', () => { closeSheet(); setTimeout(() => sheet(`<h3>Kein Problem 👍</h3><p class="small">Du findest <b>Erste Schritte</b>, den <b>Walkthrough</b> und die Anleitung „Als App speichern“ jederzeit unter <b>Einstellungen → Erste Schritte & Hilfe</b>.</p><button class="btn mt" data-act="close">Alles klar</button>`), 80); });
+    }), 2500);
+  })();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncNow(false); checkUpdate(); } });
 })();

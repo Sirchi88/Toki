@@ -106,6 +106,19 @@ test('Urlaubs-Ausblick: verplant bis 31.03. Folgejahr, Arbeitstage bis zum näch
   assert.strictEqual(r.arbeitstage, 2); // Di 01.12. + Do 03.12. (Mi krank)
 });
 
+test('Kurzarbeit: Mehrarbeit 3 Monate nur mit Zuschlägen, danach wieder voll', () => {
+  const st = { settings: base(), entries: {}, kontingent: {}, nach: [], absences: [{ id: 'k', from: '2026-10-12', to: '2026-10-13', type: 'kurz' }] };
+  assert.deepStrictEqual(['2026-09', '2026-10', '2026-11', '2026-12', '2027-01'].map((m) => C.nurZuschlag(st, m)), [false, true, true, true, false]);
+});
+
+test('Sonderzahlung archiviert: nur im eigenen Jahr', () => {
+  const S = base(); S.lohn.grundlohn = 3000; S.lohn.sonder = [];
+  const st = { settings: S, entries: {}, absences: [], kontingent: {}, nach: [], sonderArchiv: [{ id: 'x', name: 'Prämie', art: 'einmalig', monat: 10, modus: 'betrag', wert: 500, jahr: 2026 }] };
+  const c = C.compute(st, '2026-12-01');
+  const has = (m) => C.monthPay(st, c, m, 'aktuell').lines.some((l) => /Prämie/.test(l.k));
+  assert.deepStrictEqual([has('2026-10'), has('2027-10'), has('2026-09')], [true, false, false]);
+});
+
 test('Feiertage Bayern 2026 (Ostern 05.04.)', () => {
   const h = C.holidays(2026, { land: 'BY', mariae: true });
   assert.strictEqual(C.easter(2026), '2026-04-05');
@@ -363,9 +376,9 @@ test('Abrechnung → tatsächliche Auszahlung: Abschlag des Monats + Restzahlung
   assert.strictEqual(C.abrechnungAuszahlung({ abrechnungen: { '2026-10': { netto: 3000 } } }, '2026-10'), null);
 });
 
-test('Mehrarbeit nur Zuschläge: Grundvergütung wird nicht ausgezahlt', () => {
-  const S = base(); S.lohn.mehrNurZuschlag = true;
-  const st = { settings: S, entries: {}, absences: [], kontingent: { '2026-06': 20 }, nach: [] };
+test('Mehrarbeit nur Zuschläge (Kurzarbeit im Vormonat): Grundvergütung wird nicht ausgezahlt', () => {
+  const S = base();
+  const st = { settings: S, entries: {}, absences: [{ id: 'k', from: '2026-05-11', to: '2026-05-11', type: 'kurz' }], kontingent: { '2026-06': 20 }, nach: [] };
   st.entries['2026-06-08'] = ent('07:00', '17:45');
   const c = C.compute(st, '2026-06-30');
   const l = C.monthPay(st, c, '2026-06').lines.find((x) => x.mehr);
