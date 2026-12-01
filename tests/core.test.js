@@ -93,6 +93,19 @@ test('Zeitkonto wird zum Monatsende auf 35 h gekürzt', () => {
   assert.strictEqual(c.weekMap.get('2026-11-30').zkCut, 3); // gekürzt am 30.11.
 });
 
+test('Urlaubs-Ausblick: verplant bis 31.03. Folgejahr, Arbeitstage bis zum nächsten Urlaub', () => {
+  const S = base();
+  const st = { settings: S, entries: {}, kontingent: {}, nach: [], absences: [
+    { id: 'a', from: '2026-12-04', to: '2026-12-04', type: 'zk' },
+    { id: 'b', from: '2026-12-28', to: '2026-12-30', type: 'tarif' },
+    { id: 'c', from: '2027-03-30', to: '2027-04-02', type: 'tarif' },
+    { id: 'k', from: '2026-12-02', to: '2026-12-02', type: 'krank' }] };
+  const r = C.urlaubAusblick(st, '2026-12-01');
+  assert.strictEqual(r.verplant, 1 + 3 + 2); // 30./31.03.2027 zählen, April nicht
+  assert.strictEqual(r.naechster, '2026-12-04');
+  assert.strictEqual(r.arbeitstage, 2); // Di 01.12. + Do 03.12. (Mi krank)
+});
+
 test('Feiertage Bayern 2026 (Ostern 05.04.)', () => {
   const h = C.holidays(2026, { land: 'BY', mariae: true });
   assert.strictEqual(C.easter(2026), '2026-04-05');

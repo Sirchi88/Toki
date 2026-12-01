@@ -100,6 +100,7 @@ const Core = (() => {
   // ---------- Einstellungen ----------
   const defaults = () => ({
     theme: 'dark',
+    ampelWechsel: true, // Kontenleiste auf Feierabend wechselt alle 3 s
     arbeit: { wochenstunden: 35, brotzeit: 15, mittag: 30, land: 'BY', mariae: true, halb24: false, halb31: false },
     lohn: {
       grundlohn: 0, stundenlohn: 0, zeigen: true, auszahlung: 'folgemonat', nettoAbzug: 0, mehrNurZuschlag: false, lernen: false,
@@ -363,6 +364,25 @@ const Core = (() => {
     for (const m of months.values()) { m.kontingent = Number(kont[m.month]) || 0; m.nach = nachByMonth[m.month] || 0; m.used = used[m.month] || 0; }
 
     return { weeks, weekMap, months, zk: zkToday, zkPlanned: zk, zkVerplant, zkVerplantTage, fza: fzaToday, fzaPlanned: fza, absMap, rate, soll };
+  };
+
+  /** Ausblick für die Kontenleiste: verplante freie Tage bis 31.03. des Folgejahres und Arbeitstage bis zum nächsten Urlaubstag */
+  const URLAUB_TYPEN = ['tarif', 'tzug', 'zk', 'fza', 'sonder'];
+  const urlaubAusblick = (st, today = todayIso()) => {
+    const absMap = absenceDays(st), opt = holOpt(st.settings);
+    const bis = `${Number(today.slice(0, 4)) + 1}-03-31`;
+    let verplant = 0, next = null;
+    for (const [d, a] of [...absMap.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1))) {
+      if (!URLAUB_TYPEN.includes(a.type) || d < today) continue;
+      if (!next) next = d;
+      if (d > today && d <= bis) verplant += a.units;
+    }
+    let arbeitstage = null;
+    if (next) {
+      arbeitstage = 0;
+      for (let d = today; d < next; d = addDays(d, 1)) if (isWorkday(d, opt) && !absMap.has(d)) arbeitstage++;
+    }
+    return { verplant, naechster: next, arbeitstage, bis };
   };
 
   // ---------- Urlaubskonten (pro Kalenderjahr) ----------
@@ -1099,7 +1119,7 @@ const Core = (() => {
   return {
     toMin, fmtClock, leaveAt, parseStunden, workedRaw, capDay, MAX_DAY, D, iso, addDays, dow, monday, isoWeek, ym, todayIso, range,
     LAENDER, easter, holidays, holidayName, isWorkday, workdaysBetween, defaults, merge, tagessoll, stundenlohn, holOpt,
-    TYPES, specialPause, presence, absenceDays, halfDay, dayNeed, yearCfg, dayTarget, zuschlag, compute, vacation, est, steuerJahr, netto, monthPay, monatsentgelt, sonderGruppe, prevMonth, KASSEN, P, parseZeitnachweis, parseAbrechnung, abrechnungVergleich, abrechnungAuszahlung, lernKorrektur, gehaltJahr, steuerKlaerung, yearStats, importPlan, applyImport, kontenAm, kurzPlan, mavRollover, demoState,
+    TYPES, urlaubAusblick, specialPause, presence, absenceDays, halfDay, dayNeed, yearCfg, dayTarget, zuschlag, compute, vacation, est, steuerJahr, netto, monthPay, monatsentgelt, sonderGruppe, prevMonth, KASSEN, P, parseZeitnachweis, parseAbrechnung, abrechnungVergleich, abrechnungAuszahlung, lernKorrektur, gehaltJahr, steuerKlaerung, yearStats, importPlan, applyImport, kontenAm, kurzPlan, mavRollover, demoState,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
