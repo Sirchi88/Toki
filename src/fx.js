@@ -429,12 +429,14 @@ const FX = (() => {
     back.innerHTML = h;
   }
   // ---------- Rennsport-Gelb: Mattschwarz, gelbe Deckenlichter, Rauch & nasser Boden ----------
-  function drift(back) {
-    back.style.background = 'radial-gradient(90% 40% at 50% 100%,rgb(255 210 26/.1),transparent 60%),linear-gradient(#1b1c1f,#141414 45%,#0e0e0f)';
+  const DRIFT = { drift: ['#ffd21a', '255 210 26', '#fff3b0'], 'drift-puder': ['#a9cbe8', '169 203 232', '#e4f1fc'], 'drift-champ': ['#d8bf86', '216 191 134', '#f6ead0'], 'drift-acid': ['#b6ff00', '182 255 0', '#e8ffb0'], 'drift-burgund': ['#b3203a', '190 40 64', '#e07a8c'] };
+  function drift(back, theme = 'drift') {
+    const [A, R, L] = DRIFT[theme] || DRIFT.drift;
+    back.style.background = `radial-gradient(90% 40% at 50% 100%,rgb(${R}/.1),transparent 60%),linear-gradient(#1b1c1f,#141414 45%,#0e0e0f)`;
     let h = '';
-    for (const [l, t, w, r] of [[38, 5, 46, 'rotate(-6deg)'], [-6, 12, 38, 'rotate(-4deg)'], [56, 18, 40, 'rotate(-5deg)']]) h += `<div class="fx-glow" style="position:absolute;left:${l}vw;top:${t}vh;width:${w}vw;height:3px;border-radius:3px;transform:${r};background:linear-gradient(90deg,transparent,#ffd21a 30%,#fff3b0 50%,#ffd21a 70%,transparent);box-shadow:0 0 18px 3px rgb(255 210 26/.55)"></div>`;
+    for (const [l, t, w, r] of [[38, 5, 46, 'rotate(-6deg)'], [-6, 12, 38, 'rotate(-4deg)'], [56, 18, 40, 'rotate(-5deg)']]) h += `<div class="fx-glow" style="position:absolute;left:${l}vw;top:${t}vh;width:${w}vw;height:3px;border-radius:3px;transform:${r};background:linear-gradient(90deg,transparent,${A} 30%,${L} 50%,${A} 70%,transparent);box-shadow:0 0 18px 3px rgb(${R}/.55)"></div>`;
     for (let i = 0; i < 5; i++) h += `<div class="fx-smoke" style="left:${rnd(-20, 70)}vw;bottom:${rnd(0, 18)}vh;width:${rnd(160, 300)}px;height:${rnd(90, 160)}px;animation-delay:-${rnd(0, 9)}s"></div>`;
-    h += '<div style="position:absolute;left:0;right:0;bottom:0;height:22vh;background:repeating-linear-gradient(90deg,rgb(255 210 26/.05) 0 2px,transparent 2px 46px);mask:linear-gradient(transparent,#000);-webkit-mask:linear-gradient(transparent,#000)"></div>';
+    h += `<div style="position:absolute;left:0;right:0;bottom:0;height:22vh;background:repeating-linear-gradient(90deg,rgb(${R}/.05) 0 2px,transparent 2px 46px);mask:linear-gradient(transparent,#000);-webkit-mask:linear-gradient(transparent,#000)"></div>`;
     back.innerHTML = h;
   }
   // ---------- Goldene Weihnacht: dunkel, edel, verspielt ----------
@@ -543,7 +545,7 @@ const FX = (() => {
     else if (theme === 'limette') limette(back);
     else if (theme === 'editorial') editorial(back);
     else if (theme === 'spritz') spritz(back);
-    else if (theme === 'drift') drift(back);
+    else if (theme.startsWith('drift')) drift(back, theme);
     else if (theme === 'studio') studio(back);
     else if (theme === 'doodle') doodle(back, front);
     else if (theme === 'werk') werkhalle(back);
@@ -568,6 +570,10 @@ const FX = (() => {
     editorial: '<div style="position:absolute;left:8px;top:8px;font:700 26px \'Toki Playfair\',Didot,Georgia,serif;letter-spacing:-.05em;color:#060606;transform:scaleY(1.2);transform-origin:0 0">TOKI</div><div style="position:absolute;left:8px;right:8px;top:6px;height:1px;background:#060606"></div><div style="position:absolute;left:8px;bottom:8px;width:44px;height:10px;background:#016030"></div>',
     spritz: '<div style="position:absolute;left:8px;top:6px;font:800 24px \'Toki Bricolage XB\',Impact,sans-serif;letter-spacing:-.04em;color:#dff051">SPRI<span style="color:#005a48">TZ</span></div><svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:14px"><path d="M0 10 C20 0 40 20 60 10 S90 4 100 8 V20 H0Z" fill="#fbf3e4"/></svg><div style="position:absolute;right:8px;bottom:12px;width:22px;height:22px;border-radius:50%;background:#dff051"></div>',
     drift: '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#ffd21a;box-shadow:0 0 8px #ffd21a"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#ffd21a">DRIFT</span></div>',
+    'drift-puder': '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#a9cbe8;box-shadow:0 0 8px #a9cbe8"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#a9cbe8">DRIFT</span></div>',
+    'drift-champ': '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#d8bf86;box-shadow:0 0 8px #d8bf86"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#d8bf86">DRIFT</span></div>',
+    'drift-acid': '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#b6ff00;box-shadow:0 0 8px #b6ff00"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#b6ff00">DRIFT</span></div>',
+    'drift-burgund': '<div style="position:absolute;left:30%;top:8px;width:60%;height:2px;transform:rotate(-6deg);background:#c22a44;box-shadow:0 0 8px #c22a44"></div><div style="position:absolute;left:10px;bottom:8px;line-height:.85;font:500 19px \'Toki Oswald\',Impact,sans-serif;color:#f2f2f0">BORN TO<br><span style="color:#c22a44">DRIFT</span></div>',
     racing: '<div style="position:absolute;right:14px;top:-4px;bottom:-4px;width:22px;filter:blur(5px);background:linear-gradient(90deg,transparent,#e0202e,transparent)"></div><div style="position:absolute;left:10px;top:14px;line-height:.9;font:700 20px \'Toki Playfair\',Georgia,serif;color:#d8202c;letter-spacing:.02em">BUILT<br><span style="color:#f4efe6;font-size:12px;letter-spacing:.12em">DIFFERENTLY</span></div>',
     studio: '<svg viewBox="0 0 100 20" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:16px"><path d="M0 0H100V6Q90 9 80 6T60 7T40 5T20 8T0 6Z" fill="#8b3dff"/><rect x="22" y="4" width="4" height="12" rx="2" fill="#8b3dff"/><rect x="64" y="4" width="3" height="9" rx="1.5" fill="#8b3dff"/></svg><div style="position:absolute;left:0;right:0;top:22px;text-align:center;font:24px \'Toki Archivo\',Impact,sans-serif;letter-spacing:-.04em;color:#121212">CREATIVE</div><div style="position:absolute;left:50%;bottom:6px;width:42px;height:9px;margin-left:-21px;border-radius:50%;background:#8b3dff"></div>',
     dark: '<div style="position:absolute;left:10px;top:12px;right:40%;height:8px;border-radius:4px;background:#3a3c42"></div><div style="position:absolute;left:10px;top:26px;right:55%;height:8px;border-radius:4px;background:#8fd1c1"></div>',

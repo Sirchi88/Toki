@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.22', '01.12.2026', ['Feierabend: zweite Kontenleiste (Urlaub verplant, Nächster Urlaub, T-Zug) – wechselt alle 3 s oder per Wischen', 'Rennsport-Gelb in vier weiteren Farben', 'Entgeltabrechnung wird nur noch abgelegt (keine Kontrolle)']],
     ['2.21', '01.12.2026', ['Neue Designs: Giftlimette, Editorial, Spritzig, Rennsport-Gelb', 'Toki-Logo passt sich jedem Design farblich an', 'Designs Standard, Schwarz/Weiß, Blau, Grün und Rot-Weiß Arena entfernt']],
     ['2.20', '01.12.2026', ['Neue Designs: Racing Green und Creative Studio', 'Design-Probe: „Zurück“ führt direkt in die Design-Übersicht']],
     ['2.19', '01.12.2026', ['Mehrarbeit wieder voll (Grundvergütung + Zuschläge) inkl. Netto', 'Zeitkonto wird zum Monatsende auf maximal 35 h gekürzt']],
@@ -62,6 +63,10 @@
     ['editorial', 'Editorial', 'linear-gradient(90deg,#fdfdfd 0 58%,#060606 58% 59%,#fdfdfd 59% 79%,#060606 79% 80%,#fdfdfd 80%),#fdfdfd'],
     ['spritz', 'Spritzig', 'radial-gradient(120% 40% at 50% 110%,#fbf3e4 0 50%,transparent 51%),radial-gradient(circle at 80% 30%,#dff051 0 14%,transparent 15%),#fd5208'],
     ['drift', 'Rennsport-Gelb', 'linear-gradient(170deg,transparent 0 30%,#ffd21a 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
+    ['drift-puder', 'Rennsport-Puderblau', 'linear-gradient(170deg,transparent 0 30%,#a9cbe8 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
+    ['drift-champ', 'Rennsport-Champagner', 'linear-gradient(170deg,transparent 0 30%,#d8bf86 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
+    ['drift-acid', 'Rennsport-Acid-Lime', 'linear-gradient(170deg,transparent 0 30%,#b6ff00 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
+    ['drift-burgund', 'Rennsport-Burgund', 'linear-gradient(170deg,transparent 0 30%,#9b1b30 30% 32%,transparent 32%),linear-gradient(#2b2d31,#141414)'],
     ['racing', 'Racing Green', 'radial-gradient(40% 90% at 78% 40%,rgb(179 18 30/.75),transparent 70%),linear-gradient(#0b2a1c,#171717)'],
     ['studio', 'Creative Studio', 'radial-gradient(circle at 70% 80%,#8b3dff 0 22%,transparent 23%),#f6d906'],
     ['fryer', 'Airfryer', 'repeating-linear-gradient(0deg,#f8e2b5 0 14px,#f1d49c 14px 16px)'],
@@ -448,23 +453,14 @@
       ${slipCard(m)}</div></details>`;
   }
   function slipCard(m) {
+    // Abrechnung wird nur abgelegt – keine Kontrolle/kein Vergleich (Nutzerwunsch)
     const a = (st.abrechnungen || {})[m];
     if (!a) return '';
-    const v = C.abrechnungVergleich(st, calc, a);
     const cls = S().lohn.zeigen ? '' : 'blur';
-    const Mn = MON[Number(m.slice(5, 7)) - 1], Pn = MON[Number(C.prevMonth(m).slice(5, 7)) - 1];
-    // Ansicht „Auszahlung“: was wirklich kam = Abschlag (Grundlohn) dieses Monats + Restzahlung (Mehrarbeit) des Vormonats
-    const au = (ui.gmode || 'aktuell') === 'auszahlung' ? C.abrechnungAuszahlung(st, m) : null;
-    const head = au
-      ? au.summe !== null
-        ? `💶 Laut Abrechnungen ausgezahlt: <b class="num ${cls}">${nf(au.summe)} €</b>`
-        : `💶 Abschlag ${Mn}: <b class="num ${cls}">${nf(au.abschlag)} €</b> <span class="xs muted">+ Restzahlung ${Pn} (Abrechnung fehlt)</span>`
-      : `💶 Laut Abrechnung ${Mn}: <b class="num ${cls}">${nf(a.netto + (a.kug || 0))} €</b> netto`;
-    const auTxt = au ? `<p class="small mt-s" style="margin-bottom:0">Ausgezahlt im ${Mn}: Abschlag ${Mn} <b class="num">${nf(au.abschlag)} €</b> (Grundlohn)${au.vorRest !== null ? ` + Restzahlung ${Pn} <b class="num">${nf(au.vorRest)} €</b> (Mehrarbeit/Urlaubsgeld aus ${Pn})` : ''}. Die Restzahlung ${Mn} (${nf(au.rest)} €) kommt im Folgemonat.</p>` : '';
-    return `<details class="fold slipcard mt-s" ${ui.slipOpen ? 'open' : ''} data-fold="slipOpen" style="margin-bottom:0;box-shadow:none"><summary><span>${head}</span>${I.chev}</summary><div class="body ${cls}">${S().lohn.mehrNurZuschlag && a.mehr.base > 0 ? `<div class="notice warn mt-s">⚠ <div>Toki rechnet Mehrarbeit gerade <b>nur mit Zuschlägen</b> – diese Abrechnung zahlt sie aber voll aus. <button class="btn sm mt-s" data-act="nurZaus">Mehrarbeit wieder voll rechnen</button></div></div>` : ''}${auTxt}
+    const Mn = MON[Number(m.slice(5, 7)) - 1];
+    return `<details class="fold slipcard mt-s" ${ui.slipOpen ? 'open' : ''} data-fold="slipOpen" style="margin-bottom:0;box-shadow:none"><summary><span>💶 Abrechnung ${Mn}: <b class="num ${cls}">${nf(a.netto + (a.kug || 0))} €</b> netto</span>${I.chev}</summary><div class="body ${cls}">
       <div class="kpis"><div class="kpi"><div class="k">Brutto</div><div class="v num">${nf(a.brutto, 0)}</div></div><div class="kpi"><div class="k">Steuern</div><div class="v num">${nf(a.steuer, 0)}</div></div><div class="kpi"><div class="k">SV</div><div class="v num">${nf(a.sv, 0)}</div></div></div>
-      ${vglTable(v.zeilen)}
-      <p class="xs muted mt-s">Tabelle: Abrechnung ${Mn} ↔ Toki „Aktuell“ ${Mn} (Grundlohn + Mehrarbeit/Urlaubsgeld, die im ${Mn} angefallen sind – so steht es auf der Abrechnung; ausgezahlt wird die Mehrarbeit im Folgemonat).</p>
+      <p class="xs muted mt-s">Nur abgelegt – Toki rechnet ausschließlich mit deinen Einstellungen.</p>
       <button class="btn ghost sm mt-s" data-act="slipDel" data-m="${m}">Abrechnung entfernen</button></div></details>`;
   }
   /** Ein Knopf für beide Dokumente: erkennt Zeitnachweis oder Entgeltabrechnung selbst */
@@ -476,29 +472,23 @@
     try { C.parseZeitnachweis(rows); return pdfImport(buf); } catch { return slipImport(buf); }
   }
   async function slipImport(buf) {
-    let a, v;
-    try { a = C.parseAbrechnung(await PdfText.lines(buf)); v = C.abrechnungVergleich(st, calc, a); }
+    // Entgeltabrechnung nur im richtigen Monat ablegen – ohne Kontrolle, ohne Lernen
+    let a;
+    try { a = C.parseAbrechnung(await PdfText.lines(buf)); }
     catch (e) { sheet(`<h3>PDF nicht lesbar</h3><p class="muted">${esc(e.message || String(e))}</p><button class="btn mt" data-act="close">OK</button>`); return; }
     const s = S();
-    // Abrechnungen sind nur zum Vergleich da: Toki übernimmt daraus nichts in die Einstellungen und lernt nicht (Nutzerwunsch)
-    const opts = s.lohn.mehrNurZuschlag && a.mehr.base > 0 ? [['nurZaus', 'Mehrarbeit wieder <b>voll</b> rechnen (Grundvergütung + Zuschläge) – diese Abrechnung zahlt sie komplett aus']] : [];
     sheet(`<h3>Abrechnung ${monthName(a.month)}</h3>
-      <p class="small muted">Brutto ${EUR(a.brutto)} · Netto ${EUR(a.netto)}${a.mehr.h25 + a.mehr.h50 ? ` · Mehrarbeit ${H(a.mehr.h25)} à 25 %, ${H(a.mehr.h50)} à 50 %` : ''}${a.ug ? ` · Urlaubsgeld ${D1(a.ug.tage)} Tage` : ''}</p>
-      ${vglTable(v.zeilen)}
-      <p class="xs muted mt-s">Nur zum Vergleich – Toki rechnet weiter mit deinen Einstellungen und übernimmt nichts aus der Abrechnung.</p>
-      ${opts.map(([k, t]) => `<label class="switch"><span class="small">${t}</span><input type="checkbox" class="slipopt" data-k="${k}" checked></label>`).join('')}
-      ${(st.abrechnungen || {})[a.month] ? '<p class="xs muted">Für diesen Monat ist schon eine Abrechnung gespeichert – sie wird ersetzt.</p>' : ''}
-      <p class="xs muted mt-s">Das PDF wird nur auf deinem Gerät gelesen. Gespeichert werden nur die Zahlen (keine Namen, keine Steuer-ID, keine Bankdaten).</p>
-      <div class="grid2 mt"><button class="btn ghost" data-act="close">Nur prüfen</button><button class="btn" id="slipOk">Speichern</button></div>`,
+      <p class="small">Erkannt: Entgeltabrechnung <b>${monthName(a.month)}</b> · Netto ${EUR(a.netto + (a.kug || 0))}</p>
+      ${(st.abrechnungen || {})[a.month] ? '<p class="xs muted">Für diesen Monat ist schon eine Abrechnung abgelegt – sie wird ersetzt.</p>' : ''}
+      <p class="xs muted mt-s">Wird nur abgelegt – Toki kontrolliert nichts und übernimmt nichts in die Berechnung. Das PDF wird nur auf deinem Gerät gelesen; gespeichert werden nur die Zahlen${s.dokumente.lohn ? ' und das PDF (nur auf diesem Gerät)' : ''}.</p>
+      <div class="grid2 mt"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn" id="slipOk">Ablegen</button></div>`,
     (el) => el.querySelector('#slipOk').addEventListener('click', () => {
-      const on = (k) => { const c = el.querySelector(`.slipopt[data-k="${k}"]`); return c && c.checked; };
-      if (on('nurZaus')) s.lohn.mehrNurZuschlag = false;
       const keep = { ...a }; delete keep.lines;
-      st.abrechnungen = { ...(st.abrechnungen || {}), [a.month]: { ...keep, korr: v.korr, importiert: Date.now() } };
+      st.abrechnungen = { ...(st.abrechnungen || {}), [a.month]: { ...keep, importiert: Date.now() } };
       if (s.dokumente.lohn) Ablage.put('lohn', a.month, buf).then(render);
-      ui.nmonth = a.month; ui.nmode = 'ist'; ui.gmode = 'auszahlung';
+      ui.nmonth = a.month; ui.nmode = 'ist';
       save(); closeSheet(); render();
-      toast(`✓ Abrechnung ${monthName(a.month)} gespeichert`, 2600, 'ok');
+      toast(`✓ Abrechnung ${monthName(a.month)} abgelegt`, 2600, 'ok');
     }));
   }
   function gehaltJahrView() {
@@ -602,12 +592,40 @@
     const kd = !k.has ? 'n' : k.open <= 0 ? 'r' : k.open < 3 ? 'y' : '';
     const ut = tarifFrei(curY).frei;
     const ud = ut <= 0 ? 'r' : ut <= 3 ? 'y' : '';
-    return `<div class="ampel">
+    // Zweite Dreiergruppe: Urlaubs-Ausblick
+    const au = C.urlaubAusblick(st, today);
+    const tz = Math.max(0, (vac[curY] || {}).tzugRest ?? (Number(C.yearCfg(S(), curY).tzug) || 0));
+    const nx = au.naechster === null ? '–' : au.naechster === today ? 'heute' : `${au.arbeitstage} ${au.arbeitstage === 1 ? 'Tag' : 'Tage'}`;
+    const i = ui.ampIdx || 0;
+    return `<div class="ampwrap"><div class="amptrack" style="transform:translateX(calc(${-i} * (100% + 12px)))"><div class="ampel">
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${zd}"></span>Zeitkonto</div><div class="v num">${z < -0.004 ? '-' : ''}${H(Math.abs(z))}</div></button>
       <button class="amp" data-act="tab" data-tab="mehrarbeit"><div class="k"><span class="dot ${kd}"></span>offene MEA</div><div class="v num">${k.has ? H(Math.max(0, k.open)) : '–'}</div></button>
       <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, ut)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(ut)} T</div></button>
-    </div>`;
+    </div><div class="ampel">
+      <button class="amp" data-act="tab" data-tab="urlaub" title="Verplante freie Tage bis 31.03.${Number(curY) + 1}"><div class="k"><span class="dot n"></span>Urlaub verplant</div><div class="v num">${D1(au.verplant)} T</div></button>
+      <button class="amp" data-act="tab" data-tab="urlaub" title="Arbeitstage bis zum nächsten Urlaubstag${au.naechster ? ' (' + dShort(au.naechster) + ')' : ''}"><div class="k"><span class="dot ${au.naechster && au.arbeitstage <= 3 ? '' : 'n'}"></span>Nächster Urlaub</div><div class="v num">${nx}</div></button>
+      <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${tz <= 0 ? 'r' : ''}"></span>T-Zug</div><div class="v num">${D1(tz)} T</div></button>
+    </div></div><div class="ampdots"><button data-act="ampGo" data-i="0" aria-label="Konten" class="${i === 0 ? 'on' : ''}"></button><button data-act="ampGo" data-i="1" aria-label="Urlaub" class="${i === 1 ? 'on' : ''}"></button></div></div>`;
   }
+  // Kontenleiste wechseln (automatisch alle 3 s, per Wischen oder Punkt)
+  let ampHold = 0;
+  function ampSet(i) {
+    ui.ampIdx = ((i % 2) + 2) % 2;
+    const tr = document.querySelector('.amptrack');
+    if (tr) tr.style.transform = `translateX(calc(${-ui.ampIdx} * (100% + 12px)))`;
+    document.querySelectorAll('.ampdots button').forEach((b, k) => b.classList.toggle('on', k === ui.ampIdx));
+  }
+  setInterval(() => {
+    if (!S().ampelWechsel || document.hidden || Date.now() < ampHold || document.querySelector('.sheet, #krake')) return;
+    if (document.querySelector('.amptrack')) ampSet((ui.ampIdx || 0) + 1);
+  }, 3000);
+  let ampX = null;
+  document.addEventListener('touchstart', (e) => { ampX = e.target.closest && e.target.closest('.ampwrap') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (ampX === null) return;
+    const dx = e.changedTouches[0].clientX - ampX; ampX = null;
+    if (Math.abs(dx) > 35) { ampHold = Date.now() + 8000; ampSet((ui.ampIdx || 0) + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
 
   // ---------- Manuelle Industriestunden → Gehen-Zeit ----------
   function manHSheet() {
@@ -1396,7 +1414,7 @@
     const zkInfo = s.zk.datum ? `Stand am ${dShort(s.zk.datum)}${s.zk.datum.slice(0, 4)}: <b>${sH(Number(s.zk.stand) || 0)}</b> → heute: <b>${sH(calc.zk)}</b>` : 'Stand eintragen – das Datum wird automatisch auf heute gesetzt.';
     return `${demoTop}<h1>Einstellungen</h1>
     ${!storageOk ? '<div class="notice danger" style="margin-bottom:14px">Dein Browser erlaubt hier kein dauerhaftes Speichern. Sichere deine Daten unter „Datentransport“.</div>' : ''}
-    ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; return sec('design', 'Design', `<div class="themes">${THEMES.filter((t) => !FEST.includes(t[0])).map(thBtn).join('')}</div><details class="fold festfold" ${ui.festOpen || FEST.includes(curTheme()) ? 'open' : ''} data-fold="festOpen"><summary><span>📁 Feiertage <span class="xs muted">(${FEST.length})</span></span>${I.chev}</summary><div class="body"><div class="themes">${THEMES.filter((t) => FEST.includes(t[0])).map(thBtn).join('')}</div></div></details>`); })()}
+    ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; return sec('design', 'Design', `${sw('Kontenleiste automatisch wechseln', 'ampelWechsel', s.ampelWechsel !== false, 'Feierabend: Zeitkonto/MEA/Resturlaub ↔ Urlaub verplant/Nächster Urlaub/T-Zug alle 3 s. Aus = nur per Wischen.')}<div class="themes mt">${THEMES.filter((t) => !FEST.includes(t[0])).map(thBtn).join('')}</div><details class="fold festfold" ${ui.festOpen || FEST.includes(curTheme()) ? 'open' : ''} data-fold="festOpen"><summary><span>📁 Feiertage <span class="xs muted">(${FEST.length})</span></span>${I.chev}</summary><div class="body"><div class="themes">${THEMES.filter((t) => FEST.includes(t[0])).map(thBtn).join('')}</div></div></details>`); })()}
     ${sec('arbeit', 'Arbeitszeit & Feiertage', `<div class="grid2"><div><label class="label">Wochenstunden</label><input class="field" data-set="arbeit.wochenstunden" value="${esc(deNum(s.arbeit.wochenstunden))}" inputmode="decimal"><div class="hint" id="tsoll">= ${D1(C.tagessoll(s))} Std./Tag</div></div><div></div>${fld('Brotzeit (min)', 'arbeit.brotzeit', s.arbeit.brotzeit, 'inputmode="numeric"')}${fld('Mittag (min)', 'arbeit.mittag', s.arbeit.mittag, 'inputmode="numeric"')}</div>
       <div class="mt"><label class="label">Bundesland (Feiertage)</label><select class="field" data-set="arbeit.land" data-struct="1">${Object.entries(C.LAENDER).map(([k, l]) => `<option value="${k}" ${s.arbeit.land === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       ${s.arbeit.land === 'BY' ? sw('Mariä Himmelfahrt (15.08.) frei', 'arbeit.mariae', s.arbeit.mariae, 'gilt in überwiegend katholischen Gemeinden') : ''}
@@ -1635,6 +1653,7 @@
       });
     },
     themeKeep: () => { S().theme = ui.tryTheme; ui.tryTheme = null; save(); render(); toast('✓ Als Standard-Design gemerkt', 2000, 'ok'); },
+    ampGo: (t) => { ampHold = Date.now() + 8000; ampSet(Number(t.dataset.i)); },
     themeBack: () => {
       // zurück direkt in die Design-Übersicht
       const was = ui.tryTheme; ui.tryTheme = null; ui.setOpen = 'design'; if (FEST.includes(was)) ui.festOpen = true;

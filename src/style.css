@@ -1209,33 +1209,50 @@ body[data-theme=spritz] nav.tabs button{color:#b9d6c9}
 body[data-theme=spritz] nav.tabs button[aria-current=page]{background:#dff051;color:#005a48;border-radius:999px}
 
 /* ---------- Rennsport-Gelb (Mattschwarz #141414 · Graphit #2B2D31 · Rennsport-Gelb #FFD21A) ---------- */
-body[data-theme=drift]{color-scheme:dark;--bg:#141414;--card:rgb(43 45 49/.88);--fg:#f2f2f0;--muted:#9fa1a6;--primary:#ffd21a;--on-primary:#141414;--secondary:#33363b;--accent:rgb(255 210 26/.16);--border:rgb(255 255 255/.08);--success:#9fe07a;--danger:#ff6b5a;--warn:#ffd21a;--onbg:#f2f2f0;
-  --c-zk:#ffd21a;--font-d:'Toki Oswald','Arial Narrow',Impact,sans-serif;--font-b:'Toki Manrope',system-ui,-apple-system,sans-serif;--radius:14px;--shadow:0 18px 34px -18px rgb(0 0 0/.9);
-  --logo-a:#ffd21a;--logo-b:#d9ad00;--logo-t:#141414}
-body[data-theme=drift] .card,body[data-theme=drift] details.fold{border-radius:14px;border:1px solid rgb(255 255 255/.07);background:linear-gradient(180deg,rgb(47 49 54/.9),rgb(36 38 42/.9));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-body[data-theme=drift] h1{text-transform:uppercase;font-size:60px;line-height:.86;color:#f2f2f0}
-body[data-theme=drift] h1::first-line{color:#f2f2f0}
-body[data-theme=drift] .brand span{font-family:var(--font-b);font-weight:800;letter-spacing:.3em;color:#f2f2f0}
-body[data-theme=drift] h2,body[data-theme=drift] .amp .k,body[data-theme=drift] .tile .k,body[data-theme=drift] .worked .k,body[data-theme=drift] .kpi .k,body[data-theme=drift] .label{text-transform:uppercase;letter-spacing:.22em;font-weight:700;font-size:10px;color:#b9bbc0}
-body[data-theme=drift] .worked{background:#1b1c1e;border:1px solid rgb(255 210 26/.35);border-radius:14px}
-body[data-theme=drift] .worked .v,body[data-theme=drift] .hero .v{color:#ffd21a;text-shadow:0 0 24px rgb(255 210 26/.3)}
-body[data-theme=drift] .amp,body[data-theme=drift] .tile{background:#1b1c1e;border:1px solid rgb(255 255 255/.07);border-radius:12px}
-body[data-theme=drift] .tile .v,body[data-theme=drift] .amp .v,body[data-theme=drift] .kpi .v,body[data-theme=drift] .big-r{color:#f2f2f0}
-body[data-theme=drift] .tile.on{border-color:#ffd21a;box-shadow:inset 0 0 0 1px #ffd21a,0 0 20px -6px rgb(255 210 26/.7)}
-body[data-theme=drift] .tile.on .v{color:#ffd21a}
-body[data-theme=drift] .field,body[data-theme=drift] .datebtn{background:#1b1c1e;border-color:rgb(255 255 255/.1);color:#f2f2f0}
-body[data-theme=drift] .field.big{font-family:var(--font-b);font-weight:800}
-body[data-theme=drift] .btn{border-radius:999px;text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:800}
-body[data-theme=drift] .btn:not(.ghost):not(.soft):not(.danger){background:#ffd21a;color:#141414;border:0;box-shadow:0 8px 24px -8px rgb(255 210 26/.7)}
-body[data-theme=drift] .btn.ghost{border:1.5px solid rgb(242 242 240/.6);color:#f2f2f0}
-body[data-theme=drift] .btn.soft{background:rgb(255 210 26/.14);color:#ffd21a}
-body[data-theme=drift] .seg{background:#1b1c1e;border:1px solid rgb(255 255 255/.07);border-radius:999px}
-body[data-theme=drift] .seg button{text-transform:uppercase;letter-spacing:.12em;font-size:11px}
-body[data-theme=drift] .seg button[aria-pressed=true]{background:#ffd21a;color:#141414;border-radius:999px}
-body[data-theme=drift] .progress i{background:linear-gradient(90deg,#b38f00,#ffd21a)}
-body[data-theme=drift] nav.tabs .in{background:rgb(20 20 20/.94);border:1px solid rgb(255 255 255/.08);border-radius:18px}
-body[data-theme=drift] nav.tabs button{color:#8d9096;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px}
-body[data-theme=drift] nav.tabs button[aria-current=page]{background:#2b2d31;color:#ffd21a;box-shadow:inset 0 -2px 0 #ffd21a}
-body:is([data-theme=limette],[data-theme=spritz],[data-theme=drift],[data-theme=editorial]) .field.big{font-family:var(--font-b);font-weight:800;font-size:clamp(26px,8vw,34px);letter-spacing:0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]){color-scheme:dark;--bg:#141414;--card:rgb(43 45 49/.88);--fg:#f2f2f0;--muted:#9fa1a6;--primary:var(--acc);--on-primary:var(--acc-on);--secondary:#33363b;--accent:rgb(var(--acc-rgb)/.16);--border:rgb(255 255 255/.08);--success:#9fe07a;--danger:#ff6b5a;--warn:var(--acc-txt);--onbg:#f2f2f0;
+  --c-zk:var(--acc-txt);--font-d:'Toki Oswald','Arial Narrow',Impact,sans-serif;--font-b:'Toki Manrope',system-ui,-apple-system,sans-serif;--radius:14px;--shadow:0 18px 34px -18px rgb(0 0 0/.9);
+  --logo-a:var(--acc);--logo-b:var(--acc-d);--logo-t:var(--acc-on)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .card,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) details.fold{border-radius:14px;border:1px solid rgb(255 255 255/.07);background:linear-gradient(180deg,rgb(47 49 54/.9),rgb(36 38 42/.9));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) h1{text-transform:uppercase;font-size:60px;line-height:.86;color:#f2f2f0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) h1::first-line{color:#f2f2f0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .brand span{font-family:var(--font-b);font-weight:800;letter-spacing:.3em;color:#f2f2f0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) h2,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .amp .k,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .tile .k,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .worked .k,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .kpi .k,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .label{text-transform:uppercase;letter-spacing:.22em;font-weight:700;font-size:10px;color:#b9bbc0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .worked{background:#1b1c1e;border:1px solid rgb(var(--acc-rgb)/.35);border-radius:14px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .worked .v,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .hero .v{color:var(--acc-txt);text-shadow:0 0 24px rgb(var(--acc-rgb)/.3)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .amp,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .tile{background:#1b1c1e;border:1px solid rgb(255 255 255/.07);border-radius:12px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .tile .v,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .amp .v,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .kpi .v,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .big-r{color:#f2f2f0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .tile.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc),0 0 20px -6px rgb(var(--acc-rgb)/.7)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .tile.on .v{color:var(--acc-txt)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .field,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .datebtn{background:#1b1c1e;border-color:rgb(255 255 255/.1);color:#f2f2f0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .field.big{font-family:var(--font-b);font-weight:800}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .btn{border-radius:999px;text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:800}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .btn:not(.ghost):not(.soft):not(.danger){background:var(--acc);color:var(--acc-on);border:0;box-shadow:0 8px 24px -8px rgb(var(--acc-rgb)/.7)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .btn.ghost{border:1.5px solid rgb(242 242 240/.6);color:#f2f2f0}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .btn.soft{background:rgb(var(--acc-rgb)/.14);color:var(--acc-txt)}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .seg{background:#1b1c1e;border:1px solid rgb(255 255 255/.07);border-radius:999px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .seg button{text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-on);border-radius:999px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .progress i{background:linear-gradient(90deg,var(--acc-d),var(--acc))}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) nav.tabs .in{background:rgb(20 20 20/.94);border:1px solid rgb(255 255 255/.08);border-radius:18px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) nav.tabs button{color:#8d9096;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) nav.tabs button[aria-current=page]{background:#2b2d31;color:var(--acc-txt);box-shadow:inset 0 -2px 0 var(--acc)}
+/* Akzentfarbe je Variante (alles andere identisch) – Schriften in den Einstellungen größer */
+body[data-theme=drift]{--acc:#ffd21a;--acc-rgb:255 210 26;--acc-d:#c9a300;--acc-l:#fff3b0;--acc-on:#141414;--acc-txt:#ffd21a}
+body[data-theme=drift-puder]{--acc:#a9cbe8;--acc-rgb:169 203 232;--acc-d:#6f98bd;--acc-l:#e4f1fc;--acc-on:#141414;--acc-txt:#b8d6f0}
+body[data-theme=drift-champ]{--acc:#d8bf86;--acc-rgb:216 191 134;--acc-d:#a88b4e;--acc-l:#f6ead0;--acc-on:#141414;--acc-txt:#e2cb95}
+body[data-theme=drift-acid]{--acc:#b6ff00;--acc-rgb:182 255 0;--acc-d:#82b800;--acc-l:#e8ffb0;--acc-on:#141414;--acc-txt:#b6ff00}
+body[data-theme=drift-burgund]{--acc:#9b1b30;--acc-rgb:190 40 64;--acc-d:#6a0f1f;--acc-l:#e07a8c;--acc-on:#fff;--acc-txt:#e0566d}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .page-einstellungen .label,body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .page-einstellungen h2{font-size:12.5px;letter-spacing:.16em}
+body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .page-einstellungen{font-size:16px}body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .page-einstellungen .switch span{font-size:15.5px}body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .page-einstellungen .xs{font-size:13px}body:is([data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund]) .page-einstellungen details.fold>summary{font-size:16.5px}
+body:is([data-theme=limette],[data-theme=spritz],[data-theme=drift],[data-theme=drift-puder],[data-theme=drift-champ],[data-theme=drift-acid],[data-theme=drift-burgund],[data-theme=editorial]) .field.big{font-family:var(--font-b);font-weight:800;font-size:clamp(26px,8vw,34px);letter-spacing:0}
 body:is([data-theme=spritz],[data-theme=limette]) .hero .v{font-size:clamp(36px,11vw,54px)}
 body:is([data-theme=spritz],[data-theme=editorial]) .nsplit b{font-size:clamp(18px,5.6vw,24px);white-space:nowrap}
+
+/* Kontenleiste: zwei Dreiergruppen, wechseln per Zeit/Wischen */
+.ampwrap{overflow:hidden;margin:-6px -6px 10px;padding:6px 6px 0;touch-action:pan-y}
+.amptrack{display:flex;gap:12px;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.amptrack>.ampel{flex:0 0 100%;margin-bottom:0}
+.ampdots{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}
+.ampdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:var(--onbg,var(--fg));opacity:.25;transition:width .3s,opacity .3s;cursor:pointer}
+.ampdots button.on{width:16px;opacity:.75}
+@media (prefers-reduced-motion:reduce){.amptrack{transition:none}}
