@@ -44,6 +44,13 @@ const Sync = (() => {
     const rows = await rpc('toki_laden', { p_code: c });
     return (rows && rows[0]) || null;
   }
+  /** Nur den Zeitstempel holen (spart Datenvolumen). undefined = Funktion in der DB noch nicht angelegt */
+  let standFehlt = false;
+  async function stand(c = code) {
+    if (standFehlt) return undefined;
+    try { const t = await rpc('toki_stand', { p_code: c }); return t ? Date.parse(t) || 0 : 0; }
+    catch (e) { if (/noch nicht eingerichtet/.test(e.message)) { standFehlt = true; return undefined; } throw e; }
+  }
   async function push(daten, updatedMs, c = code) {
     await rpc('toki_speichern', { p_code: c, p_daten: daten, p_aktualisiert: new Date(updatedMs || Date.now()).toISOString() });
   }
@@ -58,7 +65,7 @@ const Sync = (() => {
   }
 
   return {
-    get code() { return code; }, set: store, clean, valid, pretty, generate, available, pull, push, fromHash,
+    get code() { return code; }, set: store, clean, valid, pretty, generate, available, pull, push, stand, fromHash,
     link: (c = code) => `${location.origin}${location.pathname}#sync=${c}`,
   };
 })();

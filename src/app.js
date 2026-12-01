@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.27', '01.12.2026', ['Impressum, Datenschutz & Haftungshinweis', 'Neue Karten „Toki unterstützen“ und „Feedback & Probleme“', 'Update-Check und Sync sparen Datenvolumen']],
     ['2.26', '01.12.2026', ['„Als App installieren“ mit Bildern für iPhone & Android, per Link teilbar', 'Problem melden & Spenden dezent unten rechts', 'Startbildschirm wieder mit Ladebalken']],
     ['2.25', '01.12.2026', ['Neu: Erste Schritte – geführte Einrichtung', 'Menüpunkt „Erste Schritte & Hilfe“ (Walkthrough, Demo, Als App speichern)', 'Probleme & Wünsche melden, freiwillige Spende per PayPal', 'Kurzarbeit ohne Monatsauswahl; Mehrarbeit danach automatisch 3 Monate nur Zuschläge', 'Vergangene Sonderzahlung löschen – bleibt im Gehalt', 'FZA/T-Zug nur ganze Tage', 'Gehalt: Mehrarbeit-Details übersichtlicher', 'Splash: by Dani S.']],
     ['2.24', '01.12.2026', ['Designs in Ordnern sortiert (Klassisch, Rennsport, Bunt, Arbeit & Sport, Feiertage)', 'Kontenleiste: „Urlaub gepl.“ und „Urlaub in…“ mit pastellgelbem Punkt']],
@@ -157,6 +158,19 @@
     if (demo || !Sync.code || !Sync.available() || sync.busy) return;
     sync.busy = true; setSync('busy');
     try {
+      // Sparsam: automatisch höchstens alle 60 s; erst nur den Zeitstempel fragen, Daten nur laden wenn neuer
+      if (!manual && st.meta.syncedAt) {
+        const now = Date.now();
+        if (now - (sync.lastAuto || 0) < 60000) { setSync('ok'); return; }
+        sync.lastAuto = now;
+        const rUp = await Sync.stand();
+        const lUp = Number(st.meta.updated) || 0;
+        if (rUp !== undefined && rUp) {
+          if (Math.abs(rUp - lUp) < 1000) { setSync('ok'); return; }
+          if (lUp > rUp) { await Sync.push(st, lUp); st.meta.syncedAt = Date.now(); persist(); setSync('ok'); return; }
+        } else if (rUp === undefined && now - (sync.lastFull || 0) < 10 * 60000) { setSync('ok'); return; } // ohne toki_stand: volle Abfrage höchstens alle 10 min
+        sync.lastFull = now;
+      }
       const remote = await Sync.pull();
       const localUp = Number(st.meta && st.meta.updated) || 0;
       const remoteUp = remote ? Date.parse(remote.aktualisiert) || 0 : 0;
@@ -471,6 +485,31 @@
     try { await navigator.clipboard.writeText(`${text} ${INSTALL_URL}`); toast('✓ Link kopiert – jetzt einfach verschicken', 2600, 'ok'); }
     catch { sheet(`<h3>Link zur Anleitung</h3><p class="small">Einfach kopieren und verschicken:</p><input class="field" readonly value="${INSTALL_URL}" onclick="this.select()"><button class="btn mt" data-act="close">OK</button>`); }
   }
+  // ---------- Impressum, Datenschutz, Haftung ----------
+  // Pflichtangaben: bitte vollständig ausfüllen (Name + ladungsfähige Anschrift sind fürs Impressum nötig)
+  const IMPRESSUM = { name: '', strasse: '', ort: '', mail: 'sirchdani@gmail.com' };
+  const SYNC_REGION = ''; // z. B. 'EU (Frankfurt)' – Region des Supabase-Projekts
+  const RECHT = {
+    impressum: () => ['Impressum', `<p class="small"><b>Angaben gemäß § 5 DDG</b></p>
+      <p class="small">${esc(IMPRESSUM.name || '[Vor- und Nachname]')}<br>${esc(IMPRESSUM.strasse || '[Straße und Hausnummer]')}<br>${esc(IMPRESSUM.ort || '[PLZ Ort]')}</p>
+      <p class="small"><b>Kontakt</b><br>E-Mail: <a href="mailto:${IMPRESSUM.mail}">${IMPRESSUM.mail}</a></p>
+      <p class="small"><b>Verantwortlich für den Inhalt</b><br>${esc(IMPRESSUM.name || '[Vor- und Nachname]')}, Anschrift wie oben</p>
+      <p class="xs muted">Toki ist ein privates, nicht-kommerzielles Projekt. Es steht in keiner Verbindung zu einem Arbeitgeber, einer Krankenkasse oder einer Behörde.</p>`],
+    datenschutz: () => ['Datenschutz', `<p class="small"><b>Kurz gesagt:</b> Toki speichert deine Daten nur auf deinem Gerät. Kein Konto, kein Tracking, keine Werbung, keine Cookies.</p>
+      <h4>1. Verantwortlicher</h4><p class="small">${esc(IMPRESSUM.name || '[Vor- und Nachname]')}, ${esc([IMPRESSUM.strasse, IMPRESSUM.ort].filter(Boolean).join(', ') || '[Anschrift]')}, ${IMPRESSUM.mail}</p>
+      <h4>2. Daten auf deinem Gerät</h4><p class="small">Arbeitszeiten, Urlaub, Gehalts- und Steuerangaben speichert Toki im lokalen Speicher deines Browsers. Optional abgelegte PDFs bleiben ebenfalls nur auf diesem Gerät. Eingelesene PDFs (Zeitnachweis, Entgeltabrechnung) werden direkt auf dem Gerät ausgewertet und nicht hochgeladen. Löschen kannst du alles unter Einstellungen → Datentransport → „Alle Daten löschen“.</p>
+      <h4>3. Hosting</h4><p class="small">Die App wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Verbindungsdaten (z. B. IP-Adresse) zur Bereitstellung und Sicherheit. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
+      <h4>4. Synchronisation (optional)</h4><p class="small">Nur wenn du „Synchronisation Endgeräte“ einschaltest, werden deine Toki-Daten bei Supabase (Supabase Inc.)${SYNC_REGION ? `, Serverstandort ${esc(SYNC_REGION)},` : ''} gespeichert, damit sie auf deinen Geräten gleich sind. Es gibt kein Konto: zugeordnet wird nur über deinen Sync-Code, gespeichert wird lediglich dessen Hash. Wer den Code kennt, kann die Daten abrufen – gib ihn deshalb nicht weiter. Die Daten werden gelöscht, wenn du sie über den Sync löschst oder mich darum bittest. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch Einschalten).</p>
+      <h4>5. Kontakt per E-Mail</h4><p class="small">„Feedback & Probleme“ öffnet dein eigenes Mailprogramm. Ich verwende deine Nachricht nur zur Beantwortung.</p>
+      <h4>6. Spenden</h4><p class="small">„Spenden“ führt zu PayPal. Dort gelten die Datenschutzbestimmungen von PayPal; Toki übermittelt keine Daten.</p>
+      <h4>7. Schriften & Inhalte</h4><p class="small">Alle Schriften und Grafiken sind in der App enthalten – es werden keine externen Dienste wie Google Fonts geladen.</p>
+      <h4>8. Deine Rechte</h4><p class="small">Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+      <p class="xs muted">Stand: ${RELEASES[0][1]}</p>`],
+    haftung: () => ['Haftungsausschluss', `<p class="small">Toki rechnet mit den Angaben, die du einträgst, und mit vereinfachten Formeln (u. a. Lohnsteuer, Sozialversicherung, Zuschläge, Urlaubsansprüche). Alle Ergebnisse sind <b>Näherungen ohne Gewähr</b>.</p>
+      <p class="small">Toki ist <b>keine Steuer-, Rechts- oder Lohnberatung</b>. Maßgeblich sind immer deine Entgeltabrechnung, dein Zeitnachweis, dein Arbeits- bzw. Tarifvertrag und die Auskunft deines Arbeitgebers.</p>
+      <p class="small">Für Entscheidungen, die du auf Grundlage von Toki triffst, wird keine Haftung übernommen – außer bei Vorsatz oder grober Fahrlässigkeit.</p>
+      <p class="small">Externe Links (z. B. PayPal) führen zu Angeboten Dritter, für deren Inhalte die jeweiligen Anbieter verantwortlich sind.</p>`],
+  };
   /** Referenznummer für Rückmeldungen, z. B. TK-261201-4F7Q */
   const refNr = () => `TK-${today.slice(2, 4)}${today.slice(5, 7)}${today.slice(8, 10)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const SPENDE_URL = 'https://www.paypal.me/sirchdani';
@@ -1656,7 +1695,17 @@
         <button class="helpbtn" data-act="homeAnl"><span>📲</span><b>Als App installieren</b><small>Bebilderte Anleitung – auch zum Weiterschicken</small></button>
       </div>`)}
     ${demo ? '<button class="btn danger big mt" data-act="demoExit">🎬 Demo-Modus verlassen</button>' : ''}
-    <div class="supportrow"><span class="xs muted onbg">Toki · v${RELEASES[0][0]}</span><span class="sr-links"><button class="srlink" data-act="feedback">✉️ Problem melden</button><a class="srlink" href="${SPENDE_URL}" target="_blank" rel="noopener" title="Toki ist und bleibt kostenlos – Spende freiwillig">💛 Spenden</a></span></div>`;
+    <div class="support2 mt">
+      <a class="sp2 sp2-heart" href="${SPENDE_URL}" target="_blank" rel="noopener">
+        <span class="sp2-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.2.4.8.4 1 0 .7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg></span>
+        <span class="sp2-t"><b>Toki unterstützen</b><small>Kostenlos & werbefrei – eine kleine Spende hilft bei der Weiterentwicklung.</small></span>
+        <span class="sp2-cta">Spenden</span></a>
+      <button class="sp2" data-act="feedback">
+        <span class="sp2-ic sp2-ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg></span>
+        <span class="sp2-t"><b>Feedback & Probleme</b><small>Fehler gefunden oder eine Idee? Schreib mir.</small></span>
+        <span class="sp2-chev">›</span></button>
+    </div>
+    <p class="legal onbg">Toki v${RELEASES[0][0]} · <button data-act="rechtlich" data-r="impressum">Impressum</button> · <button data-act="rechtlich" data-r="datenschutz">Datenschutz</button> · <button data-act="rechtlich" data-r="haftung">Haftung</button></p>`;
   }
 
   // ---------- Render ----------
@@ -1716,6 +1765,7 @@
     kEdit: () => { ui.kEdit = true; render(); const i = document.getElementById('kont'); if (i) { i.focus(); i.select(); } },
     kDone: () => { ui.kEdit = false; render(); },
     erste: () => ersteSchritte(0),
+    rechtlich: (t) => { const [h, b] = RECHT[t.dataset.r](); sheet(`<h3>${h}</h3><div class="recht">${b}</div><button class="btn mt" data-act="close">Schließen</button>`); },
     homeAnl: () => homeAnleitung(),
     feedback: () => {
       const ref = refNr();
@@ -2039,16 +2089,21 @@
   // Update-Check: Startbildschirm-Apps und Browser halten die Seite gern im Cache – neue Version erkennen und anbieten
   const vnum = (v) => v.split('.').map(Number).reduce((a, x) => a * 1000 + x, 0);
   let updShown = false;
+  let updLast = 0;
   function checkUpdate() {
     if (updShown || !/^https?:$/.test(location.protocol) || /claude|anthropic/.test(location.hostname)) return;
-    fetch(`${location.pathname}?v=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
-      const m = /const RELEASES = \[\s*\['(\d+\.\d+)'/.exec(t);
-      if (!m || vnum(m[1]) <= vnum(RELEASES[0][0])) return;
+    if (Date.now() - updLast < 15 * 60000) return; // höchstens alle 15 min
+    updLast = Date.now();
+    const zeige = (v) => {
+      if (!v || vnum(v) <= vnum(RELEASES[0][0])) return;
       updShown = true;
-      const b = document.createElement('button'); b.className = 'updbar'; b.textContent = `✨ Neue Version ${m[1]} – tippen zum Aktualisieren`;
+      const b = document.createElement('button'); b.className = 'updbar'; b.textContent = `✨ Neue Version ${v} – tippen zum Aktualisieren`;
       b.addEventListener('click', () => location.replace(`${location.pathname}?u=${Date.now()}${location.hash}`));
       document.body.appendChild(b);
-    }).catch(() => {});
+    };
+    // Nur die winzige version.json laden (statt der ganzen App mit ~800 KB)
+    const base = location.pathname.replace(/[^/]*$/, '');
+    fetch(`${base}version.json?v=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => zeige(j && j.version)).catch(() => {});
   }
   setTimeout(checkUpdate, 1500);
   // Erstes Öffnen: Einrichtung/Tour anbieten (nur einmal; wer schon Daten hat, wird nicht gefragt)
