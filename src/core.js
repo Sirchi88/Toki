@@ -311,15 +311,27 @@ const Core = (() => {
         }
         return sum;
       };
-      const zkEff = zkPart(zkStart, null);
+      // Zum Monatsende darf das Zeitkonto nie über dem Maximum (35 h) stehen → stillschweigend kürzen
+      const zkMax = Number(S.zk.max) || 35;
+      const zkBefore = zk;
+      let lo = zkStart, zkCut = 0;
+      for (const day of w.days) {
+        const me = day.date;
+        if (ym(addDays(me, 1)) === ym(me)) continue; // kein Monatsletzter
+        if (zkStart && me <= zkStart) continue;
+        zk += zkPart(lo, me);
+        if (zk > zkMax) { zkCut += zk - zkMax; zk = zkMax; }
+        lo = me;
+      }
+      zk += zkPart(lo, null);
+      const zkEff = zk - zkBefore;
       zkTodaySum += zkPart(zkStart, today);
-      zk += zkEff;
       let fzaNow = 0;
       for (const day of w.days) if (day.absence && day.absence.type === 'fza' && (!fzaStart || day.date > fzaStart) && day.date <= today) fzaNow += day.absence.units * soll;
       fzaTodaySum += fzaNow;
       fza -= fzaUnits * soll;
       for (const day of w.days) if (day.absence && day.absence.type === 'zk' && day.date > today) { zkVerplant += day.absence.units * soll; zkVerplantTage += day.absence.units; }
-      Object.assign(w, { parts, worked, wd, sat, satOnly, zkUnits, zkDebit, offset, mehr, mehrNach, toZK, bonus, satMehr, satZK, satH, under, zkChange: zkEff, zkAfter: zk, fzaAfter: fza, pay, capped });
+      Object.assign(w, { parts, worked, wd, sat, satOnly, zkUnits, zkDebit, offset, mehr, mehrNach, toZK, bonus, satMehr, satZK, satH, under, zkChange: zkEff, zkCut, zkAfter: zk, fzaAfter: fza, pay, capped });
     }
     // Ein Stand mit Stichtag enthält bereits alle Tage bis einschließlich Stichtag – ZK-/FZA-Tage davor werden NIE noch einmal abgezogen
     const lateF = 0;
