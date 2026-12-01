@@ -1287,11 +1287,6 @@ dl.money .msub .mrow.mav{margin-top:2px;padding-top:10px;border-top:1px dashed v
 .wiz-nav{display:flex;gap:8px;align-items:center}.wiz-nav>:first-child{margin-right:auto}.wiz-nav .btn{width:auto;padding-left:16px;padding-right:16px}
 ol.steps{margin:0;padding-left:20px;display:grid;gap:4px}
 
-/* Unten: dezent Problem melden / Spenden */
-.supportrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 2px 0;flex-wrap:wrap}
-.sr-links{display:flex;gap:6px;margin-left:auto}
-.srlink{font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--onbg,var(--fg));opacity:.8;text-decoration:none;cursor:pointer}
-.srlink:active{opacity:1}
 /* Installations-Anleitung mit Bildern */
 .gd-steps{display:grid;gap:14px;margin:14px 0}
 .gd-step{display:grid;grid-template-columns:142px 1fr;gap:12px;align-items:center;padding:10px;border-radius:14px;background:var(--secondary)}
@@ -1304,3 +1299,21 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:4px}
 .gd-tap{animation:gd-tap 1.4s ease-in-out infinite}
 @keyframes gd-tap{50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.gd-hl,.gd-tap{animation:none}}
+
+/* Unterstützen & Feedback – kompakte Karten */
+.support2{display:grid;gap:8px}
+.sp2{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--fg);font:inherit;text-align:left;text-decoration:none;cursor:pointer;box-shadow:var(--shadow,none)}
+.sp2:active{transform:scale(.99)}
+.sp2-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#ff5f8a,#e0245e);color:#fff}
+.sp2-ic svg{width:20px;height:20px;fill:currentColor}
+.sp2-heart .sp2-ic svg{animation:sp2-beat 2.4s ease-in-out infinite;transform-origin:50% 55%}
+@keyframes sp2-beat{0%,60%,100%{transform:scale(1)}66%{transform:scale(1.18)}72%{transform:scale(.96)}78%{transform:scale(1.1)}}
+.sp2-ic2{background:color-mix(in oklch,var(--primary) 22%,transparent);color:var(--primary)}
+.sp2-ic2 svg{fill:none}
+.sp2-t{flex:1;min-width:0}.sp2-t b{display:block;font-size:14.5px}.sp2-t small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:1px}
+.sp2-cta{flex:none;padding:7px 13px;border-radius:999px;background:#e0245e;color:#fff;font-weight:800;font-size:12.5px}
+.sp2-chev{flex:none;font-size:22px;color:var(--muted);line-height:1}
+.legal{text-align:center;font-size:12px;color:var(--muted);margin:14px 0 0}
+.legal button{font:inherit;color:inherit;background:none;border:0;padding:4px 2px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.recht h4{margin:14px 0 4px;font-size:14px}.recht p{margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.sp2-heart .sp2-ic svg{animation:none}}

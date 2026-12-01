@@ -13,4 +13,8 @@ html = html.replace('__LOGO__', logo)
 for f in sorted((SRC / 'fonts').glob('*.woff')):
     html = html.replace(f'__FONT_{f.stem}__', 'data:font/woff;base64,' + base64.b64encode(f.read_bytes()).decode())
 (ROOT / 'index.html').write_text(html, encoding='utf-8')
+# Winzige Versionsdatei für den Update-Check (statt jedes Mal die ganze index.html zu laden)
+import re as _re, json as _json
+_v = _re.search(r"const RELEASES = \[\s*\['(\d+\.\d+)'", (SRC / 'app.js').read_text(encoding='utf-8')).group(1)
+(ROOT / 'version.json').write_text(_json.dumps({'version': _v}) + '\n', encoding='utf-8')
 print(f'index.html gebaut ({len(html) // 1024} KB)')

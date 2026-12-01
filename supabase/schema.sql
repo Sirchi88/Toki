@@ -45,7 +45,21 @@ begin
 end;
 $$;
 
+-- Nur der Zeitstempel (wenige Bytes): Toki prüft damit, ob sich ein Download überhaupt lohnt
+create or replace function public.toki_stand(p_code text)
+returns timestamptz
+language sql
+security definer
+set search_path = ''
+as $$
+  select s.aktualisiert
+  from public.toki_sync s
+  where s.code_hash = encode(extensions.digest(p_code, 'sha256'), 'hex');
+$$;
+
 revoke all on function public.toki_laden(text) from public;
 revoke all on function public.toki_speichern(text, jsonb, timestamptz) from public;
 grant execute on function public.toki_laden(text) to anon, authenticated;
+revoke all on function public.toki_stand(text) from public;
+grant execute on function public.toki_stand(text) to anon, authenticated;
 grant execute on function public.toki_speichern(text, jsonb, timestamptz) to anon, authenticated;
