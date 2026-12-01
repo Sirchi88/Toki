@@ -110,7 +110,7 @@ const Core = (() => {
     zk: { stand: 0, datum: '', samstagBonus: true, max: 35, min: -35 },
     // Konto „Mehrarbeit zur Verrechnung“ (Stunden), optional als einmalige Sonderzahlung in einem Monat
     mav: { stunden: 0, datum: '', auszahlen: false, monat: '', ausgezahlt: [] },
-    kurz: { aktiv: false, monat: '' },
+    kurz: { aktiv: false },
     urlaub: { tarifTage: 30, ugFaktor: 0.5, ugTeiler: 21.75, fzaStand: 0, fzaDatum: '', tzugTage: 8, jahre: {} },
     mail: { anrede: '', an: '', name: '' },
     // PDFs lokal auf diesem Gerät aufbewahren (nicht synchronisiert)
@@ -637,16 +637,18 @@ const Core = (() => {
     const mo = Number(m.slice(5, 7)), srcMo = Number(src.slice(5, 7));
     const aus = src !== m ? ` (aus ${MONATE[srcMo - 1]})` : '';
     const lines = [{ k: 'Grundgehalt', v: Number(S.lohn.grundlohn) || 0, laufend: true, extra: false }];
-    for (const s of S.lohn.sonder || []) {
+    // Laufende Sonderzahlungen aus den Einstellungen + archivierte (in den Einstellungen gelöschte, aber für ihr Jahr gespeicherte)
+    for (const s of [...(S.lohn.sonder || []), ...(st.sonderArchiv || [])]) {
       const val = s.modus === 'faktor' ? g * (Number(s.wert) || 0) : Number(s.wert) || 0;
       if (!val) continue;
       const extra = sonderGruppe(s) === 'mehr';
+      if (s.jahr && Number((extra ? src : m).slice(0, 4)) !== Number(s.jahr)) continue;
       if (s.art === 'monatlich') lines.push({ k: s.name || 'Sonderzahlung', v: val, laufend: true, extra });
       else if (Number(s.monat) === (extra ? srcMo : mo)) lines.push({ k: (s.name || 'Sonderzahlung') + (extra ? aus : ''), v: val, laufend: false, extra });
     }
     const mm = calc.months.get(src);
-    // Arbeitgeber zahlt evtl. nur die Zuschläge aus (Grundstunden → Konto Mehrarbeit zur Verrechnung) – aus der Abrechnung gelernt
-    const nurZ = !!S.lohn.mehrNurZuschlag;
+    // Nach Kurzarbeit zahlt der Arbeitgeber für 3 Monate nur die Zuschläge aus (Grundstunden → Konto Mehrarbeit zur Verrechnung) – automatisch
+    const nurZ = nurZuschlag(st, src, calc.absMap);
     const mPay = mm ? (nurZ ? mm.pay.z25 + mm.pay.z50 : mm.pay.total) : 0;
     if (mPay) lines.push({ k: 'Mehrarbeit' + (nurZ ? ' (Zuschläge)' : '') + aus, v: mPay, laufend: true, mehr: mm, nurZ, extra: true });
     let tu = 0;
@@ -673,6 +675,12 @@ const Core = (() => {
     return { lines, laufend, einmal, extraL, extraE, extra: extraL + extraE, basis: laufend - mehrL, abzug: -kug, kug, kurz: { tage: ku, konto: kc, pct, tag }, mavH, src, tu, ugTag, modus };
   };
 
+  /** Mehrarbeit nur mit Zuschlägen, wenn im Monat m oder den 2 Monaten davor Kurzarbeit eingetragen ist (ab dem 3. Monat danach wieder voll) */
+  const kurzMonate = (absMap) => { const set = new Set(); for (const [d, a] of absMap) if (a.type === 'kurz') set.add(ym(d)); return set; };
+  const nurZuschlag = (st, m, absMap = absenceDays(st)) => {
+    const km = kurzMonate(absMap);
+    return km.has(m) || km.has(prevMonth(m)) || km.has(prevMonth(prevMonth(m)));
+  };
   /** Kurzarbeitstage chronologisch: solange das Konto „Mehrarbeit zur Verrechnung“ ≥ 7 h hat, werden je Tag 7 volle Stunden genommen */
   const kurzPlan = (st, absMap = absenceDays(st)) => {
     const S = st.settings, M = S.mav || {};
@@ -707,7 +715,7 @@ const Core = (() => {
       zk: { stand: 6, datum: `${year - 1}-12-31` },
       urlaub: { fzaStand: 14, fzaDatum: `${year - 1}-12-31` },
       mav: { stunden: 24, datum: `${year - 1}-12-31`, auszahlen: false, monat: '', ausgezahlt: [] },
-      kurz: { aktiv: true, monat: `${year}-08` },
+      kurz: { aktiv: true },
       mail: { anrede: 'Hallo Chef', an: '', name: 'Demo' },
       steuer: { klasse: 1, kirche: false, kinderFB: 1, kinderPV: 1, geburtsjahr: 1990, kasse: 'Techniker Krankenkasse (TK)', kvZusatz: 2.69, geprueft: true },
     });
@@ -1120,7 +1128,7 @@ const Core = (() => {
   return {
     toMin, fmtClock, leaveAt, parseStunden, workedRaw, capDay, MAX_DAY, D, iso, addDays, dow, monday, isoWeek, ym, todayIso, range,
     LAENDER, easter, holidays, holidayName, isWorkday, workdaysBetween, defaults, merge, tagessoll, stundenlohn, holOpt,
-    TYPES, urlaubAusblick, specialPause, presence, absenceDays, halfDay, dayNeed, yearCfg, dayTarget, zuschlag, compute, vacation, est, steuerJahr, netto, monthPay, monatsentgelt, sonderGruppe, prevMonth, KASSEN, P, parseZeitnachweis, parseAbrechnung, abrechnungVergleich, abrechnungAuszahlung, lernKorrektur, gehaltJahr, steuerKlaerung, yearStats, importPlan, applyImport, kontenAm, kurzPlan, mavRollover, demoState,
+    TYPES, urlaubAusblick, specialPause, presence, absenceDays, halfDay, dayNeed, yearCfg, dayTarget, zuschlag, compute, vacation, est, steuerJahr, netto, monthPay, monatsentgelt, sonderGruppe, prevMonth, nurZuschlag, kurzMonate, KASSEN, P, parseZeitnachweis, parseAbrechnung, abrechnungVergleich, abrechnungAuszahlung, lernKorrektur, gehaltJahr, steuerKlaerung, yearStats, importPlan, applyImport, kontenAm, kurzPlan, mavRollover, demoState,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
