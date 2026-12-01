@@ -100,7 +100,8 @@ const Core = (() => {
   // ---------- Einstellungen ----------
   const defaults = () => ({
     theme: 'dark',
-    ampelWechsel: true, // Kontenleiste auf Feierabend wechselt alle 3 s
+    ampelWechsel: true, // Kontenleiste auf Feierabend wechselt automatisch
+    ampelSek: 3, // Wechselintervall 3 oder 5 s
     arbeit: { wochenstunden: 35, brotzeit: 15, mittag: 30, land: 'BY', mariae: true, halb24: false, halb31: false },
     lohn: {
       grundlohn: 0, stundenlohn: 0, zeigen: true, auszahlung: 'folgemonat', nettoAbzug: 0, mehrNurZuschlag: false, lernen: false,

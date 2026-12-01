@@ -1250,8 +1250,10 @@ body:is([data-theme=spritz],[data-theme=editorial]) .nsplit b{font-size:clamp(18
 
 /* Kontenleiste: zwei Dreiergruppen, wechseln per Zeit/Wischen */
 .ampwrap{overflow:hidden;margin:-6px -6px 10px;padding:6px 6px 0;touch-action:pan-y}
-.amptrack{display:flex;gap:12px;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
-.amptrack>.ampel{flex:0 0 100%;margin-bottom:0}
+.amptrack{display:flex;align-items:stretch;gap:12px;transition:transform .55s cubic-bezier(.4,.1,.2,1);will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.amptrack>.ampel{flex:0 0 100%;margin-bottom:0;align-items:stretch}
+.amptrack .amp{height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.amptrack .amp .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ampdots{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}
 .ampdots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:var(--onbg,var(--fg));opacity:.25;transition:width .3s,opacity .3s;cursor:pointer}
 .ampdots button.on{width:16px;opacity:.75}

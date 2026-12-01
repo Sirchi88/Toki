@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.23', '01.12.2026', ['Kontenleiste läuft immer nach rechts durch, ohne Hüpfen', 'Wechselintervall 3 oder 5 s (unter den Designs)', '„Nächster Urlaub“ in T']],
     ['2.22', '01.12.2026', ['Feierabend: zweite Kontenleiste (Urlaub verplant, Nächster Urlaub, T-Zug) – wechselt alle 3 s oder per Wischen', 'Rennsport-Gelb in vier weiteren Farben', 'Entgeltabrechnung wird nur noch abgelegt (keine Kontrolle)']],
     ['2.21', '01.12.2026', ['Neue Designs: Giftlimette, Editorial, Spritzig, Rennsport-Gelb', 'Toki-Logo passt sich jedem Design farblich an', 'Designs Standard, Schwarz/Weiß, Blau, Grün und Rot-Weiß Arena entfernt']],
     ['2.20', '01.12.2026', ['Neue Designs: Racing Green und Creative Studio', 'Design-Probe: „Zurück“ führt direkt in die Design-Übersicht']],
@@ -595,36 +596,53 @@
     // Zweite Dreiergruppe: Urlaubs-Ausblick
     const au = C.urlaubAusblick(st, today);
     const tz = Math.max(0, (vac[curY] || {}).tzugRest ?? (Number(C.yearCfg(S(), curY).tzug) || 0));
-    const nx = au.naechster === null ? '–' : au.naechster === today ? 'heute' : `${au.arbeitstage} ${au.arbeitstage === 1 ? 'Tag' : 'Tage'}`;
+    const nx = au.naechster === null ? '–' : au.naechster === today ? 'heute' : `${au.arbeitstage} T`;
     const i = ui.ampIdx || 0;
-    return `<div class="ampwrap"><div class="amptrack" style="transform:translateX(calc(${-i} * (100% + 12px)))"><div class="ampel">
+    const g1 = `<div class="ampel">
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${zd}"></span>Zeitkonto</div><div class="v num">${z < -0.004 ? '-' : ''}${H(Math.abs(z))}</div></button>
       <button class="amp" data-act="tab" data-tab="mehrarbeit"><div class="k"><span class="dot ${kd}"></span>offene MEA</div><div class="v num">${k.has ? H(Math.max(0, k.open)) : '–'}</div></button>
       <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, ut)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(ut)} T</div></button>
-    </div><div class="ampel">
+    </div>`;
+    // Endlos nach rechts: Gruppe 1 | Gruppe 2 | Kopie von Gruppe 1 (danach unsichtbar zurück auf Anfang)
+    return `<div class="ampwrap"><div class="amptrack" style="transform:translate3d(calc(${-i} * (100% + 12px)),0,0)">${g1}<div class="ampel">
       <button class="amp" data-act="tab" data-tab="urlaub" title="Verplante freie Tage bis 31.03.${Number(curY) + 1}"><div class="k"><span class="dot n"></span>Urlaub verplant</div><div class="v num">${D1(au.verplant)} T</div></button>
       <button class="amp" data-act="tab" data-tab="urlaub" title="Arbeitstage bis zum nächsten Urlaubstag${au.naechster ? ' (' + dShort(au.naechster) + ')' : ''}"><div class="k"><span class="dot ${au.naechster && au.arbeitstage <= 3 ? '' : 'n'}"></span>Nächster Urlaub</div><div class="v num">${nx}</div></button>
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${tz <= 0 ? 'r' : ''}"></span>T-Zug</div><div class="v num">${D1(tz)} T</div></button>
-    </div></div><div class="ampdots"><button data-act="ampGo" data-i="0" aria-label="Konten" class="${i === 0 ? 'on' : ''}"></button><button data-act="ampGo" data-i="1" aria-label="Urlaub" class="${i === 1 ? 'on' : ''}"></button></div></div>`;
+    </div>${g1.replace(/data-act="krake"[^>]*/, 'data-act="tab" data-tab="urlaub"').replace('<div class="ampel">', '<div class="ampel" aria-hidden="true">')}</div><div class="ampdots"><button data-act="ampGo" data-i="0" aria-label="Konten" class="${i === 0 ? 'on' : ''}"></button><button data-act="ampGo" data-i="1" aria-label="Urlaub" class="${i === 1 ? 'on' : ''}"></button></div></div>`;
   }
-  // Kontenleiste wechseln (automatisch alle 3 s, per Wischen oder Punkt)
-  let ampHold = 0;
-  function ampSet(i) {
-    ui.ampIdx = ((i % 2) + 2) % 2;
+  // Kontenleiste wechseln: läuft immer nach rechts durch (Endlos-Schleife), per Zeit, Wischen oder Punkt
+  let ampHold = 0, ampLast = Date.now();
+  function ampMove(i, anim = true) {
     const tr = document.querySelector('.amptrack');
-    if (tr) tr.style.transform = `translateX(calc(${-ui.ampIdx} * (100% + 12px)))`;
-    document.querySelectorAll('.ampdots button').forEach((b, k) => b.classList.toggle('on', k === ui.ampIdx));
+    ui.ampIdx = i;
+    if (tr) {
+      tr.style.transition = anim ? '' : 'none';
+      tr.style.transform = `translate3d(calc(${-i} * (100% + 12px)),0,0)`;
+      if (!anim) void tr.offsetWidth; // Sprung ohne Animation sofort anwenden
+    }
+    document.querySelectorAll('.ampdots button').forEach((b, k) => b.classList.toggle('on', k === i % 2));
+  }
+  function ampStep(dir) {
+    ampLast = Date.now();
+    const cur = ui.ampIdx || 0;
+    if (dir > 0) {
+      ampMove(cur + 1);
+      if (cur + 1 === 2) setTimeout(() => { if (ui.ampIdx === 2) ampMove(0, false); }, 600); // Kopie → unsichtbar zurück auf Gruppe 1
+    } else {
+      if (cur === 0) { ampMove(2, false); ampMove(1); } else ampMove(cur - 1);
+    }
   }
   setInterval(() => {
-    if (!S().ampelWechsel || document.hidden || Date.now() < ampHold || document.querySelector('.sheet, #krake')) return;
-    if (document.querySelector('.amptrack')) ampSet((ui.ampIdx || 0) + 1);
-  }, 3000);
+    const sek = Number(S().ampelSek) === 5 ? 5 : 3;
+    if (S().ampelWechsel === false || document.hidden || Date.now() < ampHold || Date.now() - ampLast < sek * 1000 - 150 || document.querySelector('.sheet, #krake')) return;
+    if (document.querySelector('.amptrack')) ampStep(1);
+  }, 250);
   let ampX = null;
   document.addEventListener('touchstart', (e) => { ampX = e.target.closest && e.target.closest('.ampwrap') ? e.touches[0].clientX : null; }, { passive: true });
   document.addEventListener('touchend', (e) => {
     if (ampX === null) return;
     const dx = e.changedTouches[0].clientX - ampX; ampX = null;
-    if (Math.abs(dx) > 35) { ampHold = Date.now() + 8000; ampSet((ui.ampIdx || 0) + (dx < 0 ? 1 : -1)); }
+    if (Math.abs(dx) > 35) { ampHold = Date.now() + 6000; ampStep(dx < 0 ? 1 : -1); }
   }, { passive: true });
 
   // ---------- Manuelle Industriestunden → Gehen-Zeit ----------
@@ -1414,7 +1432,9 @@
     const zkInfo = s.zk.datum ? `Stand am ${dShort(s.zk.datum)}${s.zk.datum.slice(0, 4)}: <b>${sH(Number(s.zk.stand) || 0)}</b> → heute: <b>${sH(calc.zk)}</b>` : 'Stand eintragen – das Datum wird automatisch auf heute gesetzt.';
     return `${demoTop}<h1>Einstellungen</h1>
     ${!storageOk ? '<div class="notice danger" style="margin-bottom:14px">Dein Browser erlaubt hier kein dauerhaftes Speichern. Sichere deine Daten unter „Datentransport“.</div>' : ''}
-    ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; return sec('design', 'Design', `${sw('Kontenleiste automatisch wechseln', 'ampelWechsel', s.ampelWechsel !== false, 'Feierabend: Zeitkonto/MEA/Resturlaub ↔ Urlaub verplant/Nächster Urlaub/T-Zug alle 3 s. Aus = nur per Wischen.')}<div class="themes mt">${THEMES.filter((t) => !FEST.includes(t[0])).map(thBtn).join('')}</div><details class="fold festfold" ${ui.festOpen || FEST.includes(curTheme()) ? 'open' : ''} data-fold="festOpen"><summary><span>📁 Feiertage <span class="xs muted">(${FEST.length})</span></span>${I.chev}</summary><div class="body"><div class="themes">${THEMES.filter((t) => FEST.includes(t[0])).map(thBtn).join('')}</div></div></details>`); })()}
+    ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; return sec('design', 'Design', `<div class="themes">${THEMES.filter((t) => !FEST.includes(t[0])).map(thBtn).join('')}</div><details class="fold festfold" ${ui.festOpen || FEST.includes(curTheme()) ? 'open' : ''} data-fold="festOpen"><summary><span>📁 Feiertage <span class="xs muted">(${FEST.length})</span></span>${I.chev}</summary><div class="body"><div class="themes">${THEMES.filter((t) => FEST.includes(t[0])).map(thBtn).join('')}</div></div></details>
+      <div class="mt">${sw('Kontenleiste automatisch wechseln', 'ampelWechsel', s.ampelWechsel !== false, 'Feierabend: Zeitkonto · MEA · Resturlaub → Urlaub verplant · Nächster Urlaub · T-Zug. Aus = nur per Wischen.')}
+      ${s.ampelWechsel !== false ? `<div class="switch"><span>Wechselintervall</span><div class="seg" style="width:auto">${[3, 5].map((v) => `<button data-act="ampSek" data-v="${v}" aria-pressed="${(Number(s.ampelSek) === 5 ? 5 : 3) === v}">${v} s</button>`).join('')}</div></div>` : ''}</div>`); })()}
     ${sec('arbeit', 'Arbeitszeit & Feiertage', `<div class="grid2"><div><label class="label">Wochenstunden</label><input class="field" data-set="arbeit.wochenstunden" value="${esc(deNum(s.arbeit.wochenstunden))}" inputmode="decimal"><div class="hint" id="tsoll">= ${D1(C.tagessoll(s))} Std./Tag</div></div><div></div>${fld('Brotzeit (min)', 'arbeit.brotzeit', s.arbeit.brotzeit, 'inputmode="numeric"')}${fld('Mittag (min)', 'arbeit.mittag', s.arbeit.mittag, 'inputmode="numeric"')}</div>
       <div class="mt"><label class="label">Bundesland (Feiertage)</label><select class="field" data-set="arbeit.land" data-struct="1">${Object.entries(C.LAENDER).map(([k, l]) => `<option value="${k}" ${s.arbeit.land === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       ${s.arbeit.land === 'BY' ? sw('Mariä Himmelfahrt (15.08.) frei', 'arbeit.mariae', s.arbeit.mariae, 'gilt in überwiegend katholischen Gemeinden') : ''}
@@ -1653,7 +1673,8 @@
       });
     },
     themeKeep: () => { S().theme = ui.tryTheme; ui.tryTheme = null; save(); render(); toast('✓ Als Standard-Design gemerkt', 2000, 'ok'); },
-    ampGo: (t) => { ampHold = Date.now() + 8000; ampSet(Number(t.dataset.i)); },
+    ampGo: (t) => { ampHold = Date.now() + 6000; const i = Number(t.dataset.i); if (i !== (ui.ampIdx || 0) % 2) ampStep(1); },
+    ampSek: (t) => { S().ampelSek = Number(t.dataset.v); save(); render(); },
     themeBack: () => {
       // zurück direkt in die Design-Übersicht
       const was = ui.tryTheme; ui.tryTheme = null; ui.setOpen = 'design'; if (FEST.includes(was)) ui.festOpen = true;
