@@ -3582,6 +3582,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.28', '02.12.2026', ['Impressum vervollständigt']],
     ['2.27', '01.12.2026', ['Impressum, Datenschutz & Haftungshinweis', 'Neue Karten „Toki unterstützen“ und „Feedback & Probleme“', 'Update-Check und Sync sparen Datenvolumen']],
     ['2.26', '01.12.2026', ['„Als App installieren“ mit Bildern für iPhone & Android, per Link teilbar', 'Problem melden & Spenden dezent unten rechts', 'Startbildschirm wieder mit Ladebalken']],
     ['2.25', '01.12.2026', ['Neu: Erste Schritte – geführte Einrichtung', 'Menüpunkt „Erste Schritte & Hilfe“ (Walkthrough, Demo, Als App speichern)', 'Probleme & Wünsche melden, freiwillige Spende per PayPal', 'Kurzarbeit ohne Monatsauswahl; Mehrarbeit danach automatisch 3 Monate nur Zuschläge', 'Vergangene Sonderzahlung löschen – bleibt im Gehalt', 'FZA/T-Zug nur ganze Tage', 'Gehalt: Mehrarbeit-Details übersichtlicher', 'Splash: by Dani S.']],
@@ -4063,7 +4064,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   }
   // ---------- Impressum, Datenschutz, Haftung ----------
   // Pflichtangaben: bitte vollständig ausfüllen (Name + ladungsfähige Anschrift sind fürs Impressum nötig)
-  const IMPRESSUM = { name: '', strasse: '', ort: '', mail: 'sirchdani@gmail.com' };
+  const IMPRESSUM = { name: 'Daniel Sirch', strasse: 'Gartenstraße 18', ort: '87719 Mindelheim', mail: 'sirchdani@gmail.com' };
   const SYNC_REGION = ''; // z. B. 'EU (Frankfurt)' – Region des Supabase-Projekts
   const RECHT = {
     impressum: () => ['Impressum', `<p class="small"><b>Angaben gemäß § 5 DDG</b></p>

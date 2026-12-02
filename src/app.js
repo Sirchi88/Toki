@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.28', '02.12.2026', ['Impressum vervollständigt']],
     ['2.27', '01.12.2026', ['Impressum, Datenschutz & Haftungshinweis', 'Neue Karten „Toki unterstützen“ und „Feedback & Probleme“', 'Update-Check und Sync sparen Datenvolumen']],
     ['2.26', '01.12.2026', ['„Als App installieren“ mit Bildern für iPhone & Android, per Link teilbar', 'Problem melden & Spenden dezent unten rechts', 'Startbildschirm wieder mit Ladebalken']],
     ['2.25', '01.12.2026', ['Neu: Erste Schritte – geführte Einrichtung', 'Menüpunkt „Erste Schritte & Hilfe“ (Walkthrough, Demo, Als App speichern)', 'Probleme & Wünsche melden, freiwillige Spende per PayPal', 'Kurzarbeit ohne Monatsauswahl; Mehrarbeit danach automatisch 3 Monate nur Zuschläge', 'Vergangene Sonderzahlung löschen – bleibt im Gehalt', 'FZA/T-Zug nur ganze Tage', 'Gehalt: Mehrarbeit-Details übersichtlicher', 'Splash: by Dani S.']],
@@ -487,7 +488,7 @@
   }
   // ---------- Impressum, Datenschutz, Haftung ----------
   // Pflichtangaben: bitte vollständig ausfüllen (Name + ladungsfähige Anschrift sind fürs Impressum nötig)
-  const IMPRESSUM = { name: '', strasse: '', ort: '', mail: 'sirchdani@gmail.com' };
+  const IMPRESSUM = { name: 'Daniel Sirch', strasse: 'Gartenstraße 18', ort: '87719 Mindelheim', mail: 'sirchdani@gmail.com' };
   const SYNC_REGION = ''; // z. B. 'EU (Frankfurt)' – Region des Supabase-Projekts
   const RECHT = {
     impressum: () => ['Impressum', `<p class="small"><b>Angaben gemäß § 5 DDG</b></p>
