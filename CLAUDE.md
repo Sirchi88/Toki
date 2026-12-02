@@ -61,5 +61,6 @@
   - Halbe Tage nur Tarifurlaub/Zeitkonto – Schalter erscheint bei FZA/T-Zug gar nicht.
   - Splash: Logo + TOKI + Ladebalken, KEIN Name/Signatur (Nutzerwunsch, „by Dani S.“ wieder entfernt).
 - Sparsam: Update-Check lädt nur `version.json` (von `build.py` erzeugt, mitcommitten), höchstens alle 15 min. Auto-Sync höchstens alle 60 s und fragt erst `toki_stand` (nur Zeitstempel, `supabase/toki_stand.sql`); fehlt die Funktion, volle Abfrage höchstens alle 10 min.
+- Nutzungsstatistik (`supabase/toki_statistik.sql`): beim Start `Sync.ping(version)` → `toki_ping` speichert je Tag nur Hash(IP+UA+Tages-/Monatssalz), Salze werden laufend gelöscht, keine IP, nichts auf dem Gerät. Ansicht: 5× auf „Toki vX“ unten tippen → Admin-Schlüssel (nur lokal gemerkt, `toki-admin`) → `toki_statistik` (Geräte heute/7 Tage/Monat, Balken 30 Tage, Versionen, Sync-Nutzer). In der Datenschutzerklärung als Punkt 5 beschrieben.
 - Sync: `src/sync.js` ruft per `fetch` die Supabase-Funktionen `toki_laden`/`toki_speichern` auf (kein Login, persönlicher 16-stelliger Sync-Code, in der DB nur dessen SHA-256-Hash). Schema in `supabase/schema.sql`. Nur der Publishable Key gehört in den Code, niemals der Secret Key.
 - Keine echten Vereins-/Markenlogos oder -namen in Designs.

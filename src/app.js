@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.29', '02.12.2026', ['Anonyme Nutzungsstatistik (ohne Cookies, ohne gespeicherte IP)']],
     ['2.28', '02.12.2026', ['Impressum vervollständigt']],
     ['2.27', '01.12.2026', ['Impressum, Datenschutz & Haftungshinweis', 'Neue Karten „Toki unterstützen“ und „Feedback & Probleme“', 'Update-Check und Sync sparen Datenvolumen']],
     ['2.26', '01.12.2026', ['„Als App installieren“ mit Bildern für iPhone & Android, per Link teilbar', 'Problem melden & Spenden dezent unten rechts', 'Startbildschirm wieder mit Ladebalken']],
@@ -486,6 +487,35 @@
     try { await navigator.clipboard.writeText(`${text} ${INSTALL_URL}`); toast('✓ Link kopiert – jetzt einfach verschicken', 2600, 'ok'); }
     catch { sheet(`<h3>Link zur Anleitung</h3><p class="small">Einfach kopieren und verschicken:</p><input class="field" readonly value="${INSTALL_URL}" onclick="this.select()"><button class="btn mt" data-act="close">OK</button>`); }
   }
+  // ---------- Nutzungsstatistik (nur für den Betreiber, mit Admin-Schlüssel; 5× auf die Version tippen) ----------
+  async function statistikZeigen(neu) {
+    let key = ''; try { key = localStorage.getItem('toki-admin') || ''; } catch {}
+    if (!key || neu) {
+      sheet(`<h3>📊 Statistik</h3><p class="small">Nur für den Betreiber: Admin-Schlüssel eingeben (wird nur auf diesem Gerät gemerkt).</p>
+        <input class="field" id="admKey" type="password" autocomplete="current-password" placeholder="Admin-Schlüssel"><button class="btn mt" id="admOk">Anzeigen</button>`, (el) => {
+        const go = () => { const k = el.querySelector('#admKey').value.trim(); if (!k) return; try { localStorage.setItem('toki-admin', k); } catch {} closeSheet(); statistikZeigen(); };
+        el.querySelector('#admOk').addEventListener('click', go);
+        el.querySelector('#admKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      });
+      return;
+    }
+    let d;
+    try { d = await Sync.statistik(key); } catch (e) { toast(`⚠ ${e.message}`, 4500); return; }
+    if (!d) { try { localStorage.removeItem('toki-admin'); } catch {} toast('⚠ Schlüssel falsch', 3000); statistikZeigen(true); return; }
+    const tage = d.tage || [], max = Math.max(1, ...tage.map((t) => t.geraete));
+    const vers = Object.entries(d.versionen || {}).sort((a, b) => b[1] - a[1]);
+    sheet(`<h3>📊 Wer nutzt Toki?</h3>
+      <div class="stat3"><div><b>${d.heute}</b><small>Geräte heute</small></div><div><b>${d.woche}</b><small>letzte 7 Tage</small></div><div><b>${d.monat}</b><small>diesen Monat</small></div></div>
+      <p class="xs muted" style="margin:6px 0 12px">${d.aufrufe_heute} Aufrufe heute · ${d.sync} Sync-Nutzer (${d.sync_aktiv} aktiv in 7 Tagen)</p>
+      <h4 style="margin:0 0 6px">Verschiedene Geräte pro Tag (30 Tage)</h4>
+      <div class="statbars">${tage.map((t) => `<i style="height:${Math.max(4, Math.round((t.geraete / max) * 100))}%" title="${dShort(t.tag)}: ${t.geraete} Geräte, ${t.aufrufe} Aufrufe"></i>`).join('') || '<span class="xs muted">Noch keine Daten</span>'}</div>
+      ${vers.length ? `<h4 style="margin:14px 0 6px">Versionen (7 Tage)</h4><p class="small" style="margin:0">${vers.map(([v, n]) => `v${esc(v)}: <b>${n}</b>`).join(' · ')}</p>` : ''}
+      <p class="xs muted mt-s">Ungefähre Werte: gezählt werden Geräte über einen anonymen Tages-/Monats-Hash (ohne Cookies, ohne gespeicherte IP). Wechselt ein Handy die IP (z. B. WLAN ↔ Mobilfunk), kann es doppelt zählen.</p>
+      <div class="grid2 mt"><button class="btn ghost" id="admOut">Schlüssel vergessen</button><button class="btn" data-act="close">Schließen</button></div>`, (el) => {
+      el.querySelector('#admOut').addEventListener('click', () => { try { localStorage.removeItem('toki-admin'); } catch {} closeSheet(); });
+    });
+  }
+
   // ---------- Impressum, Datenschutz, Haftung ----------
   // Pflichtangaben: bitte vollständig ausfüllen (Name + ladungsfähige Anschrift sind fürs Impressum nötig)
   const IMPRESSUM = { name: 'Daniel Sirch', strasse: 'Gartenstraße 18', ort: '87719 Mindelheim', mail: 'sirchdani@gmail.com' };
@@ -496,15 +526,16 @@
       <p class="small"><b>Kontakt</b><br>E-Mail: <a href="mailto:${IMPRESSUM.mail}">${IMPRESSUM.mail}</a></p>
       <p class="small"><b>Verantwortlich für den Inhalt</b><br>${esc(IMPRESSUM.name || '[Vor- und Nachname]')}, Anschrift wie oben</p>
       <p class="xs muted">Toki ist ein privates, nicht-kommerzielles Projekt. Es steht in keiner Verbindung zu einem Arbeitgeber, einer Krankenkasse oder einer Behörde.</p>`],
-    datenschutz: () => ['Datenschutz', `<p class="small"><b>Kurz gesagt:</b> Toki speichert deine Daten nur auf deinem Gerät. Kein Konto, kein Tracking, keine Werbung, keine Cookies.</p>
+    datenschutz: () => ['Datenschutz', `<p class="small"><b>Kurz gesagt:</b> Toki speichert deine Daten nur auf deinem Gerät. Kein Konto, keine Werbung, keine Cookies, kein Tracking über Geräte oder Tage hinweg – nur eine anonyme Zählung, wie oft Toki geöffnet wird.</p>
       <h4>1. Verantwortlicher</h4><p class="small">${esc(IMPRESSUM.name || '[Vor- und Nachname]')}, ${esc([IMPRESSUM.strasse, IMPRESSUM.ort].filter(Boolean).join(', ') || '[Anschrift]')}, ${IMPRESSUM.mail}</p>
       <h4>2. Daten auf deinem Gerät</h4><p class="small">Arbeitszeiten, Urlaub, Gehalts- und Steuerangaben speichert Toki im lokalen Speicher deines Browsers. Optional abgelegte PDFs bleiben ebenfalls nur auf diesem Gerät. Eingelesene PDFs (Zeitnachweis, Entgeltabrechnung) werden direkt auf dem Gerät ausgewertet und nicht hochgeladen. Löschen kannst du alles unter Einstellungen → Datentransport → „Alle Daten löschen“.</p>
       <h4>3. Hosting</h4><p class="small">Die App wird über GitHub Pages (GitHub Inc., USA) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Verbindungsdaten (z. B. IP-Adresse) zur Bereitstellung und Sicherheit. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
       <h4>4. Synchronisation (optional)</h4><p class="small">Nur wenn du „Synchronisation Endgeräte“ einschaltest, werden deine Toki-Daten bei Supabase (Supabase Inc.)${SYNC_REGION ? `, Serverstandort ${esc(SYNC_REGION)},` : ''} gespeichert, damit sie auf deinen Geräten gleich sind. Es gibt kein Konto: zugeordnet wird nur über deinen Sync-Code, gespeichert wird lediglich dessen Hash. Wer den Code kennt, kann die Daten abrufen – gib ihn deshalb nicht weiter. Die Daten werden gelöscht, wenn du sie über den Sync löschst oder mich darum bittest. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch Einschalten).</p>
-      <h4>5. Kontakt per E-Mail</h4><p class="small">„Feedback & Probleme“ öffnet dein eigenes Mailprogramm. Ich verwende deine Nachricht nur zur Beantwortung.</p>
-      <h4>6. Spenden</h4><p class="small">„Spenden“ führt zu PayPal. Dort gelten die Datenschutzbestimmungen von PayPal; Toki übermittelt keine Daten.</p>
-      <h4>7. Schriften & Inhalte</h4><p class="small">Alle Schriften und Grafiken sind in der App enthalten – es werden keine externen Dienste wie Google Fonts geladen.</p>
-      <h4>8. Deine Rechte</h4><p class="small">Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+      <h4>5. Anonyme Nutzungsstatistik</h4><p class="small">Beim Start meldet Toki die Versionsnummer an meinen Supabase-Server, damit ich ungefähr sehe, wie viele Geräte die App nutzen. Dort wird aus IP-Adresse, Browserkennung und einem Zufallswert, der nur für den laufenden Tag bzw. Monat existiert, ein Hash gebildet. Die IP-Adresse selbst wird nicht gespeichert, auf deinem Gerät wird nichts abgelegt, und nach Ablauf des Tages bzw. Monats wird der Zufallswert gelöscht – eine Zuordnung zu dir ist dann nicht mehr möglich. Ausgewertet werden nur Summen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Weiterentwicklung).</p>
+      <h4>6. Kontakt per E-Mail</h4><p class="small">„Feedback & Probleme“ öffnet dein eigenes Mailprogramm. Ich verwende deine Nachricht nur zur Beantwortung.</p>
+      <h4>7. Spenden</h4><p class="small">„Spenden“ führt zu PayPal. Dort gelten die Datenschutzbestimmungen von PayPal; Toki übermittelt keine Daten.</p>
+      <h4>8. Schriften & Inhalte</h4><p class="small">Alle Schriften und Grafiken sind in der App enthalten – es werden keine externen Dienste wie Google Fonts geladen.</p>
+      <h4>9. Deine Rechte</h4><p class="small">Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie auf Widerruf einer Einwilligung. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
       <p class="xs muted">Stand: ${RELEASES[0][1]}</p>`],
     haftung: () => ['Haftungsausschluss', `<p class="small">Toki rechnet mit den Angaben, die du einträgst, und mit vereinfachten Formeln (u. a. Lohnsteuer, Sozialversicherung, Zuschläge, Urlaubsansprüche). Alle Ergebnisse sind <b>Näherungen ohne Gewähr</b>.</p>
       <p class="small">Toki ist <b>keine Steuer-, Rechts- oder Lohnberatung</b>. Maßgeblich sind immer deine Entgeltabrechnung, dein Zeitnachweis, dein Arbeits- bzw. Tarifvertrag und die Auskunft deines Arbeitgebers.</p>
@@ -1706,7 +1737,7 @@
         <span class="sp2-t"><b>Feedback & Probleme</b><small>Fehler gefunden oder eine Idee? Schreib mir.</small></span>
         <span class="sp2-chev">›</span></button>
     </div>
-    <p class="legal onbg">Toki v${RELEASES[0][0]} · <button data-act="rechtlich" data-r="impressum">Impressum</button> · <button data-act="rechtlich" data-r="datenschutz">Datenschutz</button> · <button data-act="rechtlich" data-r="haftung">Haftung</button></p>`;
+    <p class="legal onbg"><button data-act="verTap" class="vertap">Toki v${RELEASES[0][0]}</button> · <button data-act="rechtlich" data-r="impressum">Impressum</button> · <button data-act="rechtlich" data-r="datenschutz">Datenschutz</button> · <button data-act="rechtlich" data-r="haftung">Haftung</button></p>`;
   }
 
   // ---------- Render ----------
@@ -1766,6 +1797,7 @@
     kEdit: () => { ui.kEdit = true; render(); const i = document.getElementById('kont'); if (i) { i.focus(); i.select(); } },
     kDone: () => { ui.kEdit = false; render(); },
     erste: () => ersteSchritte(0),
+    verTap: () => { const n = (ui.verTaps = (Date.now() - (ui.verT || 0) < 1500 ? (ui.verTaps || 0) : 0) + 1); ui.verT = Date.now(); if (n >= 5) { ui.verTaps = 0; statistikZeigen(); } },
     rechtlich: (t) => { const [h, b] = RECHT[t.dataset.r](); sheet(`<h3>${h}</h3><div class="recht">${b}</div><button class="btn mt" data-act="close">Schließen</button>`); },
     homeAnl: () => homeAnleitung(),
     feedback: () => {
@@ -2107,6 +2139,7 @@
     fetch(`${base}version.json?v=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => zeige(j && j.version)).catch(() => {});
   }
   setTimeout(checkUpdate, 1500);
+  if (!demo) setTimeout(() => Sync.ping(RELEASES[0][0]), 2000); // anonyme Zählung „App geöffnet“
   // Erstes Öffnen: Einrichtung/Tour anbieten (nur einmal; wer schon Daten hat, wird nicht gefragt)
   (() => {
     const K = 'toki-start-angeboten';

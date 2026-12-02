@@ -1317,3 +1317,10 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:4px}
 .legal button{font:inherit;color:inherit;background:none;border:0;padding:4px 2px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .recht h4{margin:14px 0 4px;font-size:14px}.recht p{margin:0 0 8px}
 @media (prefers-reduced-motion:reduce){.sp2-heart .sp2-ic svg{animation:none}}
+
+.legal .vertap{text-decoration:none}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.stat3>div{padding:12px 8px;border-radius:14px;background:var(--secondary);text-align:center}
+.stat3 b{display:block;font-size:28px;line-height:1.1}.stat3 small{font-size:11.5px;color:var(--muted)}
+.statbars{display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px;border-radius:12px;background:var(--secondary)}
+.statbars i{flex:1;min-width:3px;border-radius:3px 3px 0 0;background:var(--primary)}

@@ -51,6 +51,10 @@ const Sync = (() => {
     try { const t = await rpc('toki_stand', { p_code: c }); return t ? Date.parse(t) || 0 : 0; }
     catch (e) { if (/noch nicht eingerichtet/.test(e.message)) { standFehlt = true; return undefined; } throw e; }
   }
+  /** Anonymer Zähler „App geöffnet“ (keine ID, nichts Persönliches) – Fehler werden ignoriert */
+  function ping(version) { if (!available()) return; rpc('toki_ping', { p_version: version }).catch(() => {}); }
+  /** Statistik nur mit Admin-Schlüssel (liefert null bei falschem Schlüssel) */
+  const statistik = (key) => rpc('toki_statistik', { p_key: key });
   async function push(daten, updatedMs, c = code) {
     await rpc('toki_speichern', { p_code: c, p_daten: daten, p_aktualisiert: new Date(updatedMs || Date.now()).toISOString() });
   }
@@ -65,7 +69,7 @@ const Sync = (() => {
   }
 
   return {
-    get code() { return code; }, set: store, clean, valid, pretty, generate, available, pull, push, stand, fromHash,
+    get code() { return code; }, set: store, clean, valid, pretty, generate, available, pull, push, stand, ping, statistik, fromHash,
     link: (c = code) => `${location.origin}${location.pathname}#sync=${c}`,
   };
 })();
