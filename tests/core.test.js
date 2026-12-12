@@ -119,6 +119,17 @@ test('Sonderzahlung archiviert: nur im eigenen Jahr', () => {
   assert.deepStrictEqual([has('2026-10'), has('2027-10'), has('2026-09')], [true, false, false]);
 });
 
+test('Resturlaub: offen = frei + verplant (künftige Tage inkl. Jan–März Folgejahr)', () => {
+  const S = base(); S.urlaub.jahre = { 2026: { tarif: 30 } };
+  const st = { settings: S, entries: {}, kontingent: {}, nach: [], absences: [
+    { id: 'a', from: '2026-06-01', to: '2026-06-05', type: 'tarif' }, // genommen (5)
+    { id: 'b', from: '2026-12-21', to: '2026-12-23', type: 'tarif' }, // verplant (3)
+    { id: 'c', from: '2027-03-23', to: '2027-03-25', type: 'tarif' }] }; // verplant aus Rest 2026 (3)
+  const v = C.vacation(st, '2026-12-12')[2026];
+  assert.strictEqual(v.verplant, 6);
+  assert.strictEqual(v.restFrei + v.verplant, 26); // offiziell noch offen: 30 − 4 genommen (04.06. Fronleichnam)
+});
+
 test('Feiertage Bayern 2026 (Ostern 05.04.)', () => {
   const h = C.holidays(2026, { land: 'BY', mariae: true });
   assert.strictEqual(C.easter(2026), '2026-04-05');
