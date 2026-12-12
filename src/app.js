@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.31', '12.12.2026', ['Startseite: „(x verplant)“ unter Resturlaub entfernt – steht schon bei „Urlaub gepl.“']],
     ['2.30', '12.12.2026', ['Resturlaub zeigt den offiziellen Rest ab heute, darunter klein „(x verplant)“', 'Mehrarbeit: Tag antippen → „Bearbeiten“ öffnet die Startseite mit Datum und Zeiten']],
     ['2.29', '02.12.2026', ['Anonyme Nutzungsstatistik (ohne Cookies, ohne gespeicherte IP)']],
     ['2.28', '02.12.2026', ['Impressum vervollständigt']],
@@ -820,7 +821,7 @@
     const g1 = `<div class="ampel">
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${zd}"></span>Zeitkonto</div><div class="v num">${z < -0.004 ? '-' : ''}${H(Math.abs(z))}</div></button>
       <button class="amp" data-act="tab" data-tab="mehrarbeit"><div class="k"><span class="dot ${kd}"></span>offene MEA</div><div class="v num">${k.has ? H(Math.max(0, k.open)) : '–'}</div></button>
-      <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, uo)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(uo)} T</div>${tfa.verplant > 0 ? `<div class="amp-sub">(${D1(tfa.verplant)} verplant)</div>` : ''}</button>
+      <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, uo)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(uo)} T</div></button>
     </div>`;
     // Endlos nach rechts: Gruppe 1 | Gruppe 2 | Kopie von Gruppe 1 (danach unsichtbar zurück auf Anfang)
     return `<div class="ampwrap"><div class="amptrack" style="transform:translate3d(calc(${-i} * (100% + 12px)),0,0)">${g1}<div class="ampel">
