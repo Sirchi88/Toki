@@ -412,13 +412,14 @@ const Core = (() => {
       // Vorgriff aus dem Vorjahr (Tarifurlaub ins Minus geplant) wird direkt einbehalten
       const einbehalten = hasStand ? 0 : debt;
       pool -= einbehalten;
-      let fromCarry = 0, fromPool = 0, taken = 0, takenUntilToday = 0, vorStand = 0;
+      let fromCarry = 0, fromPool = 0, taken = 0, takenUntilToday = 0, vorStand = 0, planPool = 0, planCarry = 0;
       for (const [d, u] of o.tarif) {
         taken += u;
         if (d <= today) takenUntilToday += u;
         if (hasStand && c.restDatum && d <= c.restDatum) { vorStand += u; continue; }
-        if (d <= `${y}-03-31` && carry > 0) { const t = Math.min(carry, u); carry -= t; fromCarry += t; fromPool += u - t; }
-        else fromPool += u;
+        const fut = d > today;
+        if (d <= `${y}-03-31` && carry > 0) { const t = Math.min(carry, u); carry -= t; fromCarry += t; fromPool += u - t; if (fut) { planCarry += t; planPool += u - t; } }
+        else { fromPool += u; if (fut) planPool += u; }
       }
       const rest = pool - fromPool;
       const tzugTaken = o.tzug.reduce((s2, x) => s2 + x[1], 0);
@@ -430,7 +431,7 @@ const Core = (() => {
         taken, takenUntilToday, vorStand, rest,
         tzug: tzugTaken, tzugMax: Number(c.tzug) || 0, tzugRest: (tzugHasStand ? Number(c.tzugRest) : Number(c.tzug) || 0) - tzugAfter,
         sonder: o.sonder, krank: o.krank, kurz: o.kurz, zkDays: o.zk, fzaDays: o.fza,
-        einbehalten, vorgriff: Math.max(0, -rest),
+        einbehalten, vorgriff: Math.max(0, -rest), planPool, planCarry,
       };
       carryIn = Math.max(0, rest); debt = Math.max(0, -rest);
     }
@@ -439,6 +440,8 @@ const Core = (() => {
       const nx = res[y + 1];
       res[y].vortragGenutzt = nx ? nx.fromCarry : 0;
       res[y].restFrei = res[y].rest - res[y].vortragGenutzt;
+      // Schon verplante (künftige) Tage, die aus dem Urlaub dieses Jahres genommen werden – inkl. Jan–31.03. des Folgejahres
+      res[y].verplant = res[y].planPool + (today <= `${y}-03-31` ? res[y].planCarry : 0) + (nx ? nx.planCarry : 0);
     }
     return res;
   };

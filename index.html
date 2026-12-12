@@ -1340,6 +1340,11 @@ ol.steps{margin:0;padding-left:20px;display:grid;gap:4px}
 .stat3 b{display:block;font-size:28px;line-height:1.1}.stat3 small{font-size:11.5px;color:var(--muted)}
 .statbars{display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px;border-radius:12px;background:var(--secondary)}
 .statbars i{flex:1;min-width:3px;border-radius:3px 3px 0 0;background:var(--primary)}
+
+.amp-sub{font-size:10.5px;line-height:1;color:var(--muted);margin-top:2px;white-space:nowrap}
+.bal .s .plan.soft{color:var(--muted);opacity:1;font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid3 .btn{padding-left:6px;padding-right:6px}
 </style>
 </head>
 <body data-theme="standard">
@@ -1777,13 +1782,14 @@ const Core = (() => {
       // Vorgriff aus dem Vorjahr (Tarifurlaub ins Minus geplant) wird direkt einbehalten
       const einbehalten = hasStand ? 0 : debt;
       pool -= einbehalten;
-      let fromCarry = 0, fromPool = 0, taken = 0, takenUntilToday = 0, vorStand = 0;
+      let fromCarry = 0, fromPool = 0, taken = 0, takenUntilToday = 0, vorStand = 0, planPool = 0, planCarry = 0;
       for (const [d, u] of o.tarif) {
         taken += u;
         if (d <= today) takenUntilToday += u;
         if (hasStand && c.restDatum && d <= c.restDatum) { vorStand += u; continue; }
-        if (d <= `${y}-03-31` && carry > 0) { const t = Math.min(carry, u); carry -= t; fromCarry += t; fromPool += u - t; }
-        else fromPool += u;
+        const fut = d > today;
+        if (d <= `${y}-03-31` && carry > 0) { const t = Math.min(carry, u); carry -= t; fromCarry += t; fromPool += u - t; if (fut) { planCarry += t; planPool += u - t; } }
+        else { fromPool += u; if (fut) planPool += u; }
       }
       const rest = pool - fromPool;
       const tzugTaken = o.tzug.reduce((s2, x) => s2 + x[1], 0);
@@ -1795,7 +1801,7 @@ const Core = (() => {
         taken, takenUntilToday, vorStand, rest,
         tzug: tzugTaken, tzugMax: Number(c.tzug) || 0, tzugRest: (tzugHasStand ? Number(c.tzugRest) : Number(c.tzug) || 0) - tzugAfter,
         sonder: o.sonder, krank: o.krank, kurz: o.kurz, zkDays: o.zk, fzaDays: o.fza,
-        einbehalten, vorgriff: Math.max(0, -rest),
+        einbehalten, vorgriff: Math.max(0, -rest), planPool, planCarry,
       };
       carryIn = Math.max(0, rest); debt = Math.max(0, -rest);
     }
@@ -1804,6 +1810,8 @@ const Core = (() => {
       const nx = res[y + 1];
       res[y].vortragGenutzt = nx ? nx.fromCarry : 0;
       res[y].restFrei = res[y].rest - res[y].vortragGenutzt;
+      // Schon verplante (künftige) Tage, die aus dem Urlaub dieses Jahres genommen werden – inkl. Jan–31.03. des Folgejahres
+      res[y].verplant = res[y].planPool + (today <= `${y}-03-31` ? res[y].planCarry : 0) + (nx ? nx.planCarry : 0);
     }
     return res;
   };
@@ -3593,6 +3601,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.30', '12.12.2026', ['Resturlaub zeigt den offiziellen Rest ab heute, darunter klein „(x verplant)“', 'Mehrarbeit: Tag antippen → „Bearbeiten“ öffnet die Startseite mit Datum und Zeiten']],
     ['2.29', '02.12.2026', ['Anonyme Nutzungsstatistik (ohne Cookies, ohne gespeicherte IP)']],
     ['2.28', '02.12.2026', ['Impressum vervollständigt']],
     ['2.27', '01.12.2026', ['Impressum, Datenschutz & Haftungshinweis', 'Neue Karten „Toki unterstützen“ und „Feedback & Probleme“', 'Update-Check und Sync sparen Datenvolumen']],
@@ -4385,7 +4394,9 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     if (!v) return { frei: Number(C.yearCfg(S(), y).tarif) || 0, carry: 0 };
     const carry = at <= `${y}-03-31` ? v.carryLeft : 0;
     // Jahr y: Rest abzüglich der Tage, die bis 31.03. des Folgejahres aus diesem Rest genommen werden
-    return { frei: (v.restFrei ?? v.rest) + carry, carry, rest: v.rest };
+    const frei = (v.restFrei ?? v.rest) + carry, verplant = v.verplant || 0;
+    // offen = was offiziell noch da ist (ab heute), davon schon verplant
+    return { frei, carry, rest: v.rest, verplant, offen: frei + verplant };
   }
 
   // ---------- Konto-Ampel ----------
@@ -4394,7 +4405,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     const zd = z > Z.max || z < Z.min ? 'r' : z > Z.max - 5 || z < Z.min + 5 ? 'y' : '';
     const k = kontInfo();
     const kd = !k.has ? 'n' : k.open <= 0 ? 'r' : k.open < 3 ? 'y' : '';
-    const ut = tarifFrei(curY).frei;
+    const tfa = tarifFrei(curY), ut = tfa.frei, uo = tfa.offen;
     const ud = ut <= 0 ? 'r' : ut <= 3 ? 'y' : '';
     // Zweite Dreiergruppe: Urlaubs-Ausblick
     const au = C.urlaubAusblick(st, today);
@@ -4404,7 +4415,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     const g1 = `<div class="ampel">
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${zd}"></span>Zeitkonto</div><div class="v num">${z < -0.004 ? '-' : ''}${H(Math.abs(z))}</div></button>
       <button class="amp" data-act="tab" data-tab="mehrarbeit"><div class="k"><span class="dot ${kd}"></span>offene MEA</div><div class="v num">${k.has ? H(Math.max(0, k.open)) : '–'}</div></button>
-      <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, ut)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(ut)} T</div></button>
+      <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, uo)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(uo)} T</div>${tfa.verplant > 0 ? `<div class="amp-sub">(${D1(tfa.verplant)} verplant)</div>` : ''}</button>
     </div>`;
     // Endlos nach rechts: Gruppe 1 | Gruppe 2 | Kopie von Gruppe 1 (danach unsichtbar zurück auf Anfang)
     return `<div class="ampwrap"><div class="amptrack" style="transform:translate3d(calc(${-i} * (100% + 12px)),0,0)">${g1}<div class="ampel">
@@ -4890,7 +4901,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     const verpl = calc.zkVerplant > 0 ? `<b class="neg">${H(calc.zkVerplant, 0)} verplant</b>` : '';
     return `<div class="between"><h1>Urlaub</h1><div class="row yearnav"><button class="iconbtn" data-act="vyear" data-d="-1">${I.left}</button><b>${y}</b><button class="iconbtn" data-act="vyear" data-d="1">${I.right}</button></div></div>
     <div class="bal">
-      ${tile('tarif', 'Tarifurlaub', D1(Math.max(0, tf.frei)), '')}
+      ${tile('tarif', 'Tarifurlaub', D1(Math.max(0, tf.offen)), tf.verplant > 0 ? `<span class="plan soft">(${D1(tf.verplant)} verplant)</span>` : '')}
       ${tile('zk', 'Zeitkonto', `${calc.zk < 0 ? '−' : ''}${H(Math.abs(calc.zk))}`, calc.zkVerplant > 0 ? `<span class="plan">${H(calc.zkVerplant)} geplant</span>` : '')}
       ${tile('fza', 'FZA-Konto', `${calc.fza < 0 ? '−' : ''}${H(Math.abs(calc.fza))}`, '')}
       ${tile('tzug', 'T-Zug', D1(Math.max(0, v.tzugRest ?? cfg.tzug)), '')}
@@ -5367,7 +5378,18 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     if (e) { ui.start = e.start; ui.end = e.end; ui.half = !!e.half; }
     else { ui.start = st.pref.start || ui.start; ui.end = ''; ui.half = false; }
   }
-  function delEntry(d) { confirmBox('Eintrag löschen?', `Arbeitszeit vom ${dLong(d)} (${esc(st.entries[d].start)}–${esc(st.entries[d].end)}) wird gelöscht.`, 'Löschen', () => { delete st.entries[d]; save(); if (ui.date === d) loadDate(d); render(); toast('Eintrag gelöscht'); }); }
+  function delEntry(d) {
+    const e = st.entries[d];
+    sheet(`<h3>${esc(dLong(d))}</h3><p class="muted">Arbeitszeit ${esc(e.start)}–${esc(e.end)} · ${H(e.hours || 0)}</p>
+      <div class="grid3 mt"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn" id="edEntry">Bearbeiten</button><button class="btn danger" id="delEntry">Löschen</button></div>`, (el) => {
+      el.querySelector('#edEntry').addEventListener('click', () => {
+        // Startseite mit Datum + Zeiten dieses Tages öffnen
+        closeSheet(); loadDate(d); setTab('feierabend'); window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast(`✎ ${dShort(d)} – Zeiten anpassen und „Eintrag aktualisieren“ tippen`, 3200);
+      });
+      el.querySelector('#delEntry').addEventListener('click', () => { closeSheet(); confirmBox('Eintrag löschen?', `Arbeitszeit vom ${dLong(d)} (${esc(e.start)}–${esc(e.end)}) wird gelöscht.`, 'Löschen', () => { delete st.entries[d]; save(); if (ui.date === d) loadDate(d); render(); toast('Eintrag gelöscht'); }); });
+    });
+  }
   const A = {
     tab: (t) => setTab(t.dataset.tab),
     syncCreate: () => connectCode(Sync.generate(), true),

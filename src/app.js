@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.30', '12.12.2026', ['Resturlaub zeigt den offiziellen Rest ab heute, darunter klein „(x verplant)“', 'Mehrarbeit: Tag antippen → „Bearbeiten“ öffnet die Startseite mit Datum und Zeiten']],
     ['2.29', '02.12.2026', ['Anonyme Nutzungsstatistik (ohne Cookies, ohne gespeicherte IP)']],
     ['2.28', '02.12.2026', ['Impressum vervollständigt']],
     ['2.27', '01.12.2026', ['Impressum, Datenschutz & Haftungshinweis', 'Neue Karten „Toki unterstützen“ und „Feedback & Probleme“', 'Update-Check und Sync sparen Datenvolumen']],
@@ -798,7 +799,9 @@
     if (!v) return { frei: Number(C.yearCfg(S(), y).tarif) || 0, carry: 0 };
     const carry = at <= `${y}-03-31` ? v.carryLeft : 0;
     // Jahr y: Rest abzüglich der Tage, die bis 31.03. des Folgejahres aus diesem Rest genommen werden
-    return { frei: (v.restFrei ?? v.rest) + carry, carry, rest: v.rest };
+    const frei = (v.restFrei ?? v.rest) + carry, verplant = v.verplant || 0;
+    // offen = was offiziell noch da ist (ab heute), davon schon verplant
+    return { frei, carry, rest: v.rest, verplant, offen: frei + verplant };
   }
 
   // ---------- Konto-Ampel ----------
@@ -807,7 +810,7 @@
     const zd = z > Z.max || z < Z.min ? 'r' : z > Z.max - 5 || z < Z.min + 5 ? 'y' : '';
     const k = kontInfo();
     const kd = !k.has ? 'n' : k.open <= 0 ? 'r' : k.open < 3 ? 'y' : '';
-    const ut = tarifFrei(curY).frei;
+    const tfa = tarifFrei(curY), ut = tfa.frei, uo = tfa.offen;
     const ud = ut <= 0 ? 'r' : ut <= 3 ? 'y' : '';
     // Zweite Dreiergruppe: Urlaubs-Ausblick
     const au = C.urlaubAusblick(st, today);
@@ -817,7 +820,7 @@
     const g1 = `<div class="ampel">
       <button class="amp" data-act="tab" data-tab="urlaub"><div class="k"><span class="dot ${zd}"></span>Zeitkonto</div><div class="v num">${z < -0.004 ? '-' : ''}${H(Math.abs(z))}</div></button>
       <button class="amp" data-act="tab" data-tab="mehrarbeit"><div class="k"><span class="dot ${kd}"></span>offene MEA</div><div class="v num">${k.has ? H(Math.max(0, k.open)) : '–'}</div></button>
-      <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, ut)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(ut)} T</div></button>
+      <button class="amp" ${curTheme() === 'dorf' && ui.tab === 'feierabend' ? `data-act="krake" data-n="${Math.max(0, uo)}"` : 'data-act="tab" data-tab="urlaub"'}><div class="k"><span class="dot ${ud}"></span>Resturlaub</div><div class="v num">${D1(uo)} T</div>${tfa.verplant > 0 ? `<div class="amp-sub">(${D1(tfa.verplant)} verplant)</div>` : ''}</button>
     </div>`;
     // Endlos nach rechts: Gruppe 1 | Gruppe 2 | Kopie von Gruppe 1 (danach unsichtbar zurück auf Anfang)
     return `<div class="ampwrap"><div class="amptrack" style="transform:translate3d(calc(${-i} * (100% + 12px)),0,0)">${g1}<div class="ampel">
@@ -1303,7 +1306,7 @@
     const verpl = calc.zkVerplant > 0 ? `<b class="neg">${H(calc.zkVerplant, 0)} verplant</b>` : '';
     return `<div class="between"><h1>Urlaub</h1><div class="row yearnav"><button class="iconbtn" data-act="vyear" data-d="-1">${I.left}</button><b>${y}</b><button class="iconbtn" data-act="vyear" data-d="1">${I.right}</button></div></div>
     <div class="bal">
-      ${tile('tarif', 'Tarifurlaub', D1(Math.max(0, tf.frei)), '')}
+      ${tile('tarif', 'Tarifurlaub', D1(Math.max(0, tf.offen)), tf.verplant > 0 ? `<span class="plan soft">(${D1(tf.verplant)} verplant)</span>` : '')}
       ${tile('zk', 'Zeitkonto', `${calc.zk < 0 ? '−' : ''}${H(Math.abs(calc.zk))}`, calc.zkVerplant > 0 ? `<span class="plan">${H(calc.zkVerplant)} geplant</span>` : '')}
       ${tile('fza', 'FZA-Konto', `${calc.fza < 0 ? '−' : ''}${H(Math.abs(calc.fza))}`, '')}
       ${tile('tzug', 'T-Zug', D1(Math.max(0, v.tzugRest ?? cfg.tzug)), '')}
@@ -1780,7 +1783,18 @@
     if (e) { ui.start = e.start; ui.end = e.end; ui.half = !!e.half; }
     else { ui.start = st.pref.start || ui.start; ui.end = ''; ui.half = false; }
   }
-  function delEntry(d) { confirmBox('Eintrag löschen?', `Arbeitszeit vom ${dLong(d)} (${esc(st.entries[d].start)}–${esc(st.entries[d].end)}) wird gelöscht.`, 'Löschen', () => { delete st.entries[d]; save(); if (ui.date === d) loadDate(d); render(); toast('Eintrag gelöscht'); }); }
+  function delEntry(d) {
+    const e = st.entries[d];
+    sheet(`<h3>${esc(dLong(d))}</h3><p class="muted">Arbeitszeit ${esc(e.start)}–${esc(e.end)} · ${H(e.hours || 0)}</p>
+      <div class="grid3 mt"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn" id="edEntry">Bearbeiten</button><button class="btn danger" id="delEntry">Löschen</button></div>`, (el) => {
+      el.querySelector('#edEntry').addEventListener('click', () => {
+        // Startseite mit Datum + Zeiten dieses Tages öffnen
+        closeSheet(); loadDate(d); setTab('feierabend'); window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast(`✎ ${dShort(d)} – Zeiten anpassen und „Eintrag aktualisieren“ tippen`, 3200);
+      });
+      el.querySelector('#delEntry').addEventListener('click', () => { closeSheet(); confirmBox('Eintrag löschen?', `Arbeitszeit vom ${dLong(d)} (${esc(e.start)}–${esc(e.end)}) wird gelöscht.`, 'Löschen', () => { delete st.entries[d]; save(); if (ui.date === d) loadDate(d); render(); toast('Eintrag gelöscht'); }); });
+    });
+  }
   const A = {
     tab: (t) => setTab(t.dataset.tab),
     syncCreate: () => connectCode(Sync.generate(), true),
