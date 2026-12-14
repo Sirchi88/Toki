@@ -44,7 +44,8 @@
   - Lohnsteuer auf Einmalzahlungen: Jahreslohn-Methode mit Basis = laufender Lohn ohne Mehrarbeit.
   - Option „freiwillig versichert“ (`steuer.freiwillig`): nur Anzeige Beitrag − AG-Zuschuss, Ergebnis gleich.
   - Splash-Screen: Hintergrund immer im App-Grau `#17181c`, unabhängig vom Design.
-  - Handy-Darstellung nicht verändern; PC-Optimierungen nur in `@media (min-width: 1000px)`.
+  - Handy-Darstellung nicht verändern; PC-Optimierungen nur in `@media (min-width: 1000px)`. PC: `.page` ist ein 2-Spalten-Raster (Zeilen links→rechts, Kopfzeile mit Trennlinie), Gehalt als Spalten-Fluss, Urlaub mit stehendem Kalender links; `#app,.page{max-width:100%}` gilt nur unter 1000px.
+  - Ø Mehrarbeit pro Arbeitstag (Reiter Mehrarbeit): ist heute schon eine Zeit eingetragen, zählt ab morgen.
   - Eingaben werden sofort gespeichert, ohne Speichern-Knopf und ohne Hinweis.
   - ZK-Urlaubstag senkt das Wochensoll um 7 h; Plus derselben Woche (desselben Monats) wird zuerst damit verrechnet. Ein ZK-/FZA-Stand mit Stichtag enthält alle Tage bis einschließlich Stichtag – davor liegende ZK-Tage nie nochmal abziehen, auch wenn sie später eingetragen werden.
   - Tarifurlaub gilt bis 31.03. des Folgejahres: Tage Jan–31.03. werden zuerst aus dem Vorjahresrest genommen und senken dessen freien Rest schon im alten Jahr (`vacation().restFrei`); T-Zug nur im Kalenderjahr; halbe Tage nur bei Tarifurlaub oder Zeitkonto.
@@ -53,7 +54,7 @@
   - Reiter Mehrarbeit: alle Stundenwerte mit zwei Nachkommastellen.
   - KV-Zusatzbeitrag über Auswahl der Krankenkasse (`Core.KASSEN`, Stand 01.11.2026 – jährlich zum 1.1. aktualisieren), „Andere“ = manueller Wert.
   - Navigation bleibt auch am PC unten.
-  - Feierabend-Kontenleiste: zwei Dreiergruppen (Zeitkonto | offene MEA | Resturlaub) und (Urlaub verplant bis 31.03. Folgejahr | Nächster Urlaub = Arbeitstage bis zum nächsten Urlaubstag | T-Zug frei) via `Core.urlaubAusblick`; läuft endlos nach rechts durch (Gruppe 1 | Gruppe 2 | Kopie Gruppe 1, danach unsichtbarer Sprung), Intervall 3 oder 5 s (`settings.ampelSek`), abschaltbar (`settings.ampelWechsel`) – beide Einstellungen unter allen Designs; Wischen/Punkte jederzeit. Beschriftung „Urlaub gepl.“ und „Urlaub in…“ (n T), Punkte pastellgelb (`.dot.p`).
+  - Feierabend-Kontenleiste: zwei Dreiergruppen (Zeitkonto | offene MEA | Resturlaub) und (Urlaub verplant bis 31.03. Folgejahr | Nächster Urlaub = Arbeitstage ab MORGEN bis zum nächsten Urlaubstag (heute gilt als erledigt) | T-Zug frei) via `Core.urlaubAusblick`; läuft endlos nach rechts durch (Gruppe 1 | Gruppe 2 | Kopie Gruppe 1, danach unsichtbarer Sprung), Intervall 3 oder 5 s (`settings.ampelSek`), abschaltbar (`settings.ampelWechsel`) – beide Einstellungen unter allen Designs; Wischen/Punkte jederzeit. Beschriftung „Urlaub gepl.“ und „Urlaub in…“ (n T), Punkte pastellgelb (`.dot.p`).
   - Rennsport-Familie: `drift` (Gelb) + `drift-puder`, `drift-champ`, `drift-acid`, `drift-burgund` – identisches CSS über `body:is(...)`, nur `--acc*`-Variablen unterscheiden sich; Einstellungen dort mit größerer Schrift.
   - Feierabend: Feld „Gearbeitet (Industriestunden)“ antippen → Rückfrage „Möchtest du eine manuelle Zeit eingeben?“ → Stunden (7,75 oder 7:45, `Core.parseStunden`) → Gehen-Zeit aus Kommen + Stunden + Pausen, nur einmalig als Ende eingetragen – NICHT als Kachel unter „Gehen um …“ (dort immer nur 7/8/9/10 Std., vom Nutzer so gewünscht).
   - Easter Egg im Design „Auswechselspieler“ (`dorf`): Resturlaub in der Ampel auf Feierabend antippen → Vollbild-Krake (`krake(n)`, SVG) mit so vielen Armen wie Resturlaubstagen (halber Tag = halber Arm, max. 40), ~3 s animiert, Antippen schließt früher.

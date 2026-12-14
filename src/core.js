@@ -381,7 +381,8 @@ const Core = (() => {
     let arbeitstage = null;
     if (next) {
       arbeitstage = 0;
-      for (let d = today; d < next; d = addDays(d, 1)) if (isWorkday(d, opt) && !absMap.has(d)) arbeitstage++;
+      // heute zählt als erledigt – gezählt wird ab morgen
+      for (let d = addDays(today, 1); d < next; d = addDays(d, 1)) if (isWorkday(d, opt) && !absMap.has(d)) arbeitstage++;
     }
     return { verplant, naechster: next, arbeitstage, bis };
   };
