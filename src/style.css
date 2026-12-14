@@ -487,7 +487,7 @@ nav.tabs .in{grid-template-columns:repeat(4,1fr)}
   .page-urlaub > section.card:has(.ymonths) { grid-column: 2; order: 3; }
   .page-urlaub > .between, .page-urlaub > .bal { order: 0; }
   /* Mehrarbeit: Kontingent links, Nachtrag rechts, Wochen zweispaltig */
-  .page-mehrarbeit > .nachmini { align-self: stretch; }
+  .page-mehrarbeit > .nachmini { align-self: start; }
   .page > .bal { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .ampel { grid-template-columns: repeat(3, minmax(0, 260px)); }
   .bal { grid-template-columns: repeat(6, 1fr); }
