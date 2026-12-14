@@ -103,7 +103,7 @@ test('Urlaubs-Ausblick: verplant bis 31.03. Folgejahr, Arbeitstage bis zum näch
   const r = C.urlaubAusblick(st, '2026-12-01');
   assert.strictEqual(r.verplant, 1 + 3 + 2); // 30./31.03.2027 zählen, April nicht
   assert.strictEqual(r.naechster, '2026-12-04');
-  assert.strictEqual(r.arbeitstage, 2); // Di 01.12. + Do 03.12. (Mi krank)
+  assert.strictEqual(r.arbeitstage, 1); // heute (Di) zählt als erledigt → nur Do 03.12. (Mi krank)
 });
 
 test('Kurzarbeit: Mehrarbeit 3 Monate nur mit Zuschlägen, danach wieder voll', () => {

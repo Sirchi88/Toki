@@ -481,10 +481,30 @@ nav.tabs .in{grid-template-columns:repeat(4,1fr)}
   .top { margin-bottom: 18px; }
   .brand .logo { width: 40px; height: 40px; }
   h1 { font-size: 56px; }
-  .page { column-count: 2; column-gap: 22px; }
-  .page > * { break-inside: avoid; }
-  .page > .between, .page > h1, .page > .seg, .page > .ampel, .page > .gmode, .page > .bal, .page > .notice, .page > p { column-span: all; }
-  .page > .card, .page > details.fold { display: inline-block; width: 100%; }
+  /* Raster statt Spalten-Fluss: klare Zeilen, Reihenfolge links→rechts */
+  #app { overflow-x: clip; }
+  .page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 22px; align-items: start; }
+  .page > * { min-width: 0; margin-top: 0 !important; margin-bottom: 0 !important; }
+  .page > .between, .page > h1, .page > .seg, .page > .ampel, .page > .ampwrap, .page > .gmode, .page > .bal, .page > .notice, .page > p,
+  .page > .btn, .page > .support2, .page > .legal, .page > .exportmini { grid-column: 1 / -1; }
+  .page > .seg { justify-self: start; width: 100%; }
+  .page > .card, .page > details.fold { width: 100%; }
+  /* Kopfzeile jeder Seite deutlich abgesetzt */
+  .page > .between:first-child, .page > h1:first-child { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .page > section.card, .page > details.fold { box-shadow: 0 1px 0 var(--border), var(--shadow, none); }
+  /* Gehalt: Spalten-Fluss passt hier besser (links Netto, rechts Abrechnung) */
+  .page-netto { display: block; column-count: 2; column-gap: 22px; }
+  .page-netto > * { break-inside: avoid; margin-bottom: 20px !important; }
+  .page-netto > .between, .page-netto > .seg, .page-netto > .gmode, .page-netto > .notice, .page-netto > p, .page-netto > .exportmini { column-span: all; }
+  .page-netto > .card, .page-netto > details.fold { display: inline-block; width: 100%; }
+  /* Urlaub: Kalender links (bleibt beim Scrollen stehen), rechts Mail + Jahresüberblick */
+  .page-urlaub > section.card:not(:has(.ymonths)):not(:last-of-type) { grid-column: 1; grid-row: span 2; position: sticky; top: 16px; }
+  .page-urlaub > section.card:last-of-type { grid-column: 2; order: 2; }
+  .page-urlaub > section.card:has(.ymonths) { grid-column: 2; order: 3; }
+  .page-urlaub > .between, .page-urlaub > .bal { order: 0; }
+  /* Mehrarbeit: Kontingent links, Nachtrag rechts, Wochen zweispaltig */
+  .page-mehrarbeit > .nachmini { align-self: stretch; }
+  .page > .bal { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .ampel { grid-template-columns: repeat(3, minmax(0, 260px)); }
   .bal { grid-template-columns: repeat(6, 1fr); }
   .ymonths { grid-template-columns: repeat(4, 1fr); }
@@ -506,26 +526,27 @@ nav.tabs .in{grid-template-columns:repeat(4,1fr)}
 
 /* ===== PC: Reiter Feierabend ===== */
 @media (min-width: 1000px) {
-  .page-feierabend { column-count: 1 !important; max-width: 1040px; margin: 0 auto; }
+  .page-feierabend { display: block !important; column-count: 1 !important; max-width: 1040px; margin: 0 auto; }
+  .fa-grid > * { min-width: 0; }
+  .page-feierabend .amp .v { font-size: clamp(26px, 2.8vw, 36px) !important; }
   .page-feierabend .ampel { grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
   .page-feierabend .amp { padding: 14px 18px; border-radius: 16px; }
   .page-feierabend .amp .k { font-size: 11px; }
-  .page-feierabend .amp .v { font-size: 36px; }
   .fa-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
   .fa-l, .fa-r { display: flex; flex-direction: column; gap: 18px; }
   .fa-l .card, .fa-r .card { margin: 0; padding: 24px; border-radius: 20px; }
   .fa-l .card { flex: 1; }
   .page-feierabend .datebtn { height: 54px; font-size: 18px; }
-  .page-feierabend .field.big { height: 92px; font-size: 56px; border-radius: 14px; }
+  .page-feierabend .field.big { height: 92px; font-size: clamp(34px, 3.8vw, 56px); border-radius: 14px; }
   .page-feierabend .worked { margin-top: 18px; padding: 18px; border-radius: 16px; }
-  .page-feierabend .worked .v { font-size: 72px; }
+  .page-feierabend .worked .v { font-size: clamp(44px, 5vw, 72px); }
   .page-feierabend #fa-live .btn { height: 54px; font-size: 17px; border-radius: 14px; }
   .fa-r .card { flex: 1; }
   .fa-r h2 { font-size: 14px; margin-bottom: 14px; }
   .fa-r .tiles { grid-template-columns: 1fr 1fr; gap: 14px; }
   .fa-r .tile { padding: 20px 10px; border-radius: 16px; }
   .fa-r .tile .k { font-size: 14px; }
-  .fa-r .tile .v { font-size: 52px; }
+  .fa-r .tile .v { font-size: clamp(30px, 3.6vw, 52px); }
   .fa-r .tile.single { grid-column: 1 / -1; }
   .fa-r details.fold { margin: 0; border-radius: 16px; }
   .fa-r details.fold summary { padding: 16px 20px; font-size: 15px; }
@@ -555,7 +576,7 @@ dl.money .msub .mav{margin-top:4px;padding-top:6px;border-top:1px dashed var(--b
 .btn.big{min-height:56px;font-size:17px;width:100%}
 
 /* Seiten nie seitlich verschiebbar */
-#app,.page{max-width:100%}
+@media (max-width:999px){#app,.page{max-width:100%}}
 #app{overflow-x:clip}
 .sheet{overflow-x:hidden}
 /* Demo-Link & Release Notes */
@@ -1751,7 +1772,8 @@ const Core = (() => {
     let arbeitstage = null;
     if (next) {
       arbeitstage = 0;
-      for (let d = today; d < next; d = addDays(d, 1)) if (isWorkday(d, opt) && !absMap.has(d)) arbeitstage++;
+      // heute zählt als erledigt – gezählt wird ab morgen
+      for (let d = addDays(today, 1); d < next; d = addDays(d, 1)) if (isWorkday(d, opt) && !absMap.has(d)) arbeitstage++;
     }
     return { verplant, naechster: next, arbeitstage, bis };
   };
@@ -3601,6 +3623,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.32', '14.12.2026', ['„Urlaub in…“ zählt ab morgen', 'Ø Mehrarbeit pro Tag: heute zählt nicht mehr mit, sobald eine Zeit eingetragen ist', 'PC-Ansicht neu: klares Raster, Kalender bleibt stehen, nichts läuft mehr über den Rand']],
     ['2.31', '12.12.2026', ['Startseite: „(x verplant)“ unter Resturlaub entfernt – steht schon bei „Urlaub gepl.“']],
     ['2.30', '12.12.2026', ['Resturlaub zeigt den offiziellen Rest ab heute, darunter klein „(x verplant)“', 'Mehrarbeit: Tag antippen → „Bearbeiten“ öffnet die Startseite mit Datum und Zeiten']],
     ['2.29', '02.12.2026', ['Anonyme Nutzungsstatistik (ohne Cookies, ohne gespeicherte IP)']],
@@ -4754,8 +4777,10 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     let avg = '';
     if (isCur && k.has) {
       const end = `${m}-${String(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
-      const rest = C.workdaysBetween(today, end, opt(), (d) => !!absAt(d)).length;
-      avg = k.open <= 0 ? '<p class="xs muted mt-s" style="text-align:center">Mehrarbeit erschöpft – ab sofort Befüllung Zeitkonto</p>' : rest ? `<p class="small mt-s"><b class="pos">Noch Ø ${nf(k.open / rest)} Std. Mehrarbeit pro Arbeitstag</b><br><span class="xs muted">${rest} verbleibende Arbeitstage im ${MON[Number(m.slice(5, 7)) - 1]} (ohne Feiertage & Urlaub, inkl. heute)</span></p>` : '<p class="small mt-s muted">Keine Arbeitstage mehr in diesem Monat.</p>';
+      // Ist heute schon eine Zeit eingetragen, gilt der Tag als erledigt (seine Mehrarbeit steckt schon in „Geleistet“)
+      const heuteFertig = !!st.entries[today];
+      const rest = C.workdaysBetween(heuteFertig ? C.addDays(today, 1) : today, end, opt(), (d) => !!absAt(d)).length;
+      avg = k.open <= 0 ? '<p class="xs muted mt-s" style="text-align:center">Mehrarbeit erschöpft – ab sofort Befüllung Zeitkonto</p>' : rest ? `<p class="small mt-s"><b class="pos">Noch Ø ${nf(k.open / rest)} Std. Mehrarbeit pro Arbeitstag</b><br><span class="xs muted">${rest} verbleibende Arbeitstage im ${MON[Number(m.slice(5, 7)) - 1]} (ohne Feiertage & Urlaub, ${heuteFertig ? 'ab morgen' : 'inkl. heute'})</span></p>` : '<p class="small mt-s muted">Keine Arbeitstage mehr in diesem Monat.</p>';
     }
     const z = calc.zk;
     const curK = kontInfo();

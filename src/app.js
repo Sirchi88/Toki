@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.32', '14.12.2026', ['„Urlaub in…“ zählt ab morgen', 'Ø Mehrarbeit pro Tag: heute zählt nicht mehr mit, sobald eine Zeit eingetragen ist', 'PC-Ansicht neu: klares Raster, Kalender bleibt stehen, nichts läuft mehr über den Rand']],
     ['2.31', '12.12.2026', ['Startseite: „(x verplant)“ unter Resturlaub entfernt – steht schon bei „Urlaub gepl.“']],
     ['2.30', '12.12.2026', ['Resturlaub zeigt den offiziellen Rest ab heute, darunter klein „(x verplant)“', 'Mehrarbeit: Tag antippen → „Bearbeiten“ öffnet die Startseite mit Datum und Zeiten']],
     ['2.29', '02.12.2026', ['Anonyme Nutzungsstatistik (ohne Cookies, ohne gespeicherte IP)']],
@@ -1159,8 +1160,10 @@
     let avg = '';
     if (isCur && k.has) {
       const end = `${m}-${String(new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate()).padStart(2, '0')}`;
-      const rest = C.workdaysBetween(today, end, opt(), (d) => !!absAt(d)).length;
-      avg = k.open <= 0 ? '<p class="xs muted mt-s" style="text-align:center">Mehrarbeit erschöpft – ab sofort Befüllung Zeitkonto</p>' : rest ? `<p class="small mt-s"><b class="pos">Noch Ø ${nf(k.open / rest)} Std. Mehrarbeit pro Arbeitstag</b><br><span class="xs muted">${rest} verbleibende Arbeitstage im ${MON[Number(m.slice(5, 7)) - 1]} (ohne Feiertage & Urlaub, inkl. heute)</span></p>` : '<p class="small mt-s muted">Keine Arbeitstage mehr in diesem Monat.</p>';
+      // Ist heute schon eine Zeit eingetragen, gilt der Tag als erledigt (seine Mehrarbeit steckt schon in „Geleistet“)
+      const heuteFertig = !!st.entries[today];
+      const rest = C.workdaysBetween(heuteFertig ? C.addDays(today, 1) : today, end, opt(), (d) => !!absAt(d)).length;
+      avg = k.open <= 0 ? '<p class="xs muted mt-s" style="text-align:center">Mehrarbeit erschöpft – ab sofort Befüllung Zeitkonto</p>' : rest ? `<p class="small mt-s"><b class="pos">Noch Ø ${nf(k.open / rest)} Std. Mehrarbeit pro Arbeitstag</b><br><span class="xs muted">${rest} verbleibende Arbeitstage im ${MON[Number(m.slice(5, 7)) - 1]} (ohne Feiertage & Urlaub, ${heuteFertig ? 'ab morgen' : 'inkl. heute'})</span></p>` : '<p class="small mt-s muted">Keine Arbeitstage mehr in diesem Monat.</p>';
     }
     const z = calc.zk;
     const curK = kontInfo();
