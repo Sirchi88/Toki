@@ -130,6 +130,16 @@ test('Resturlaub: offen = frei + verplant (künftige Tage inkl. Jan–März Folg
   assert.strictEqual(v.restFrei + v.verplant, 26); // offiziell noch offen: 30 − 4 genommen (04.06. Fronleichnam)
 });
 
+test('Zeitkonto im laufenden Monat über 35 h: wird weitergezählt (auch mit Planung bis Monatsende)', () => {
+  const S = base(); S.zk.stand = 34; S.zk.datum = '2026-12-06';
+  const st = { settings: S, entries: {}, absences: [], kontingent: {}, nach: [] };
+  st.entries['2026-12-07'] = ent('07:00', '16:45'); // +2
+  st.entries['2026-12-08'] = ent('07:00', '16:45'); // +2
+  st.entries['2026-12-31'] = ent('07:00', '16:45'); // geplant: +2 (Monatsletzter liegt in der Zukunft)
+  const c = C.compute(st, '2026-12-15');
+  assert.strictEqual(Math.round(c.zk * 100) / 100, 40); // nicht auf 35 gekürzt
+});
+
 test('Feiertage Bayern 2026 (Ostern 05.04.)', () => {
   const h = C.holidays(2026, { land: 'BY', mariae: true });
   assert.strictEqual(C.easter(2026), '2026-04-05');

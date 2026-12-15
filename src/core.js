@@ -313,7 +313,8 @@ const Core = (() => {
         }
         return sum;
       };
-      // Zum Monatsende darf das Zeitkonto nie über dem Maximum (35 h) stehen → stillschweigend kürzen
+      // Nach einem abgeschlossenen Monat steht das Zeitkonto nie über dem Maximum (35 h) → stillschweigend kürzen.
+      // Im laufenden Monat (und für geplante Tage) wird über 35 h hinaus weitergezählt – mit Warnung im Reiter Mehrarbeit.
       const zkMax = Number(S.zk.max) || 35;
       const zkBefore = zk;
       let lo = zkStart, zkCut = 0;
@@ -321,6 +322,7 @@ const Core = (() => {
         const me = day.date;
         if (ym(addDays(me, 1)) === ym(me)) continue; // kein Monatsletzter
         if (zkStart && me <= zkStart) continue;
+        if (me >= today) continue; // nur abgeschlossene Monate kürzen – im laufenden Monat wird über 35 h weitergezählt
         zk += zkPart(lo, me);
         if (zk > zkMax) { zkCut += zk - zkMax; zk = zkMax; }
         lo = me;
