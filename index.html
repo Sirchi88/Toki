@@ -1704,7 +1704,8 @@ const Core = (() => {
         }
         return sum;
       };
-      // Zum Monatsende darf das Zeitkonto nie über dem Maximum (35 h) stehen → stillschweigend kürzen
+      // Nach einem abgeschlossenen Monat steht das Zeitkonto nie über dem Maximum (35 h) → stillschweigend kürzen.
+      // Im laufenden Monat (und für geplante Tage) wird über 35 h hinaus weitergezählt – mit Warnung im Reiter Mehrarbeit.
       const zkMax = Number(S.zk.max) || 35;
       const zkBefore = zk;
       let lo = zkStart, zkCut = 0;
@@ -1712,6 +1713,7 @@ const Core = (() => {
         const me = day.date;
         if (ym(addDays(me, 1)) === ym(me)) continue; // kein Monatsletzter
         if (zkStart && me <= zkStart) continue;
+        if (me >= today) continue; // nur abgeschlossene Monate kürzen – im laufenden Monat wird über 35 h weitergezählt
         zk += zkPart(lo, me);
         if (zk > zkMax) { zkCut += zk - zkMax; zk = zkMax; }
         lo = me;
@@ -3623,6 +3625,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.34', '15.12.2026', ['Zeitkonto zählt im laufenden Monat über 35 h weiter (Warnung im Reiter Mehrarbeit); gekürzt wird nur nach einem abgeschlossenen Monat']],
     ['2.33', '14.12.2026', ['PC: Nachtrag-Feld im Reiter Mehrarbeit kompakt']],
     ['2.32', '14.12.2026', ['„Urlaub in…“ zählt ab morgen', 'Ø Mehrarbeit pro Tag: heute zählt nicht mehr mit, sobald eine Zeit eingetragen ist', 'PC-Ansicht neu: klares Raster, Kalender bleibt stehen, nichts läuft mehr über den Rand']],
     ['2.31', '12.12.2026', ['Startseite: „(x verplant)“ unter Resturlaub entfernt – steht schon bei „Urlaub gepl.“']],
