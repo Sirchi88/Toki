@@ -47,6 +47,7 @@
   - Handy-Darstellung nicht verändern; PC-Optimierungen nur in `@media (min-width: 1000px)`. PC: `.page` ist ein 2-Spalten-Raster (Zeilen links→rechts, Kopfzeile mit Trennlinie), Gehalt als Spalten-Fluss, Urlaub mit stehendem Kalender links; `#app,.page{max-width:100%}` gilt nur unter 1000px.
   - Ø Mehrarbeit pro Arbeitstag (Reiter Mehrarbeit): ist heute schon eine Zeit eingetragen, zählt ab morgen.
   - Eingaben werden sofort gespeichert, ohne Speichern-Knopf und ohne Hinweis.
+  - Tageswechsel bei offener App (`tagWechsel`, jede Minute + beim Zurückkehren): `today` springt auf den neuen Tag; stand Feierabend auf dem alten „heute“, wird der neue Tag geladen, Beginn/Ende leer (ohne Eintrag). Nicht während einer laufenden Eingabe.
   - ZK-Urlaubstag senkt das Wochensoll um 7 h; Plus derselben Woche (desselben Monats) wird zuerst damit verrechnet. Ein ZK-/FZA-Stand mit Stichtag enthält alle Tage bis einschließlich Stichtag – davor liegende ZK-Tage nie nochmal abziehen, auch wenn sie später eingetragen werden.
   - Tarifurlaub gilt bis 31.03. des Folgejahres: Tage Jan–31.03. werden zuerst aus dem Vorjahresrest genommen und senken dessen freien Rest schon im alten Jahr (`vacation().restFrei`); T-Zug nur im Kalenderjahr; halbe Tage nur bei Tarifurlaub oder Zeitkonto.
   - Urlaubsgeld je Tarifurlaubstag: Grundlohn ÷ 21,75 × 0,5.
