@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.35', '17.12.2026', ['Neuer Tag wird automatisch erkannt: bleibt Toki über Nacht offen, springt Feierabend auf heute mit leerem Beginn/Ende']],
     ['2.34', '15.12.2026', ['Zeitkonto zählt im laufenden Monat über 35 h weiter (Warnung im Reiter Mehrarbeit); gekürzt wird nur nach einem abgeschlossenen Monat']],
     ['2.33', '14.12.2026', ['PC: Nachtrag-Feld im Reiter Mehrarbeit kompakt']],
     ['2.32', '14.12.2026', ['„Urlaub in…“ zählt ab morgen', 'Ø Mehrarbeit pro Tag: heute zählt nicht mehr mit, sobald eine Zeit eingetragen ist', 'PC-Ansicht neu: klares Raster, Kalender bleibt stehen, nichts läuft mehr über den Rand']],
@@ -121,7 +122,7 @@
     try { localStorage.setItem(demo ? DEMO_KEY : KEY, JSON.stringify(st)); storageOk = true; } catch { storageOk = false; }
   }
   function save() {
-    st.pref = { ...st.pref, start: ui.start, bz: ui.bz, mi: ui.mi };
+    st.pref = { ...st.pref, start: ui.start || st.pref.start, bz: ui.bz, mi: ui.mi };
     st.meta = { ...(st.meta || {}), updated: Date.now() };
     persist();
     schedulePush();
@@ -239,8 +240,8 @@
       <p class="hint">Auf dem anderen Gerät: Code bei „Verbinden“ eingeben oder den Link aus der Mail öffnen. <b>Code nicht weitergeben</b> – wer ihn kennt, sieht deine Daten.</p>
       <div class="grid2 mt"><button class="btn soft" data-act="syncNow">Jetzt synchronisieren</button><button class="btn ghost" data-act="syncOff">Sync ausschalten</button></div>`;
   }
-  const today = C.todayIso();
-  const curY = Number(today.slice(0, 4));
+  let today = C.todayIso();
+  let curY = Number(today.slice(0, 4));
   const ui = {
     tab: 'feierabend', date: today, start: st.pref.start || '07:00', end: '', bz: st.pref.bz !== false, mi: st.pref.mi !== false, half: false,
     view: 'woche', kmonth: C.ym(today), cal: C.ym(today), sel: null, vyear: curY,
@@ -2176,5 +2177,20 @@
       el.querySelector('#ofNo').addEventListener('click', () => { closeSheet(); setTimeout(() => sheet(`<h3>Kein Problem 👍</h3><p class="small">Du findest <b>Erste Schritte</b>, den <b>Walkthrough</b> und die Anleitung „Als App speichern“ jederzeit unter <b>Einstellungen → Erste Schritte & Hilfe</b>.</p><button class="btn mt" data-act="close">Alles klar</button>`), 80); });
     }), 2500);
   })();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncNow(false); checkUpdate(); } });
+  // Tageswechsel: bleibt Toki über Nacht offen (PC an, Tab offen), auf den neuen Tag springen
+  function tagWechsel() {
+    const neu = C.todayIso();
+    if (neu === today) return;
+    const alt = today, altM = C.ym(alt), altY = curY;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && document.visibilityState === 'visible') return; // nicht mitten in einer Eingabe – beim nächsten Check
+    today = neu; curY = Number(neu.slice(0, 4));
+    for (const k of ['kmonth', 'nmonth', 'cal']) if (ui[k] === altM) ui[k] = C.ym(neu);
+    for (const k of ['vyear', 'year', 'setYear']) if (ui[k] === altY) ui[k] = curY;
+    if (ui.date === alt) { loadDate(neu); if (!st.entries[neu]) { ui.start = ''; ui.end = ''; } } // Beginn/Ende frei für den neuen Tag
+    recompute(); render(false);
+  }
+  setInterval(tagWechsel, 60000);
+  window.addEventListener('focus', tagWechsel);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tagWechsel(); syncNow(false); checkUpdate(); } });
 })();

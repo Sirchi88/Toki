@@ -3625,6 +3625,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
   const LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDMgOTAgODgiPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzM2Yjk4MiIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmE5YzZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMWQ3NjUwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0eCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJjOWY2YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFlN2E1MSIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMS41IiBzdGREZXZpYXRpb249IjEuNiIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4zNSIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJpbiI+PGZlT2Zmc2V0IGR5PSIxLjIiLz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxIi8+PGZlQ29tcG9zaXRlIG9wZXJhdG9yPSJvdXQiIGluPSJTb3VyY2VHcmFwaGljIi8+PGZlQ29tcG9uZW50VHJhbnNmZXI+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iLjciLz48L2ZlQ29tcG9uZW50VHJhbnNmZXI+PGZlQmxlbmQgaW4yPSJTb3VyY2VHcmFwaGljIiBtb2RlPSJub3JtYWwiLz48L2ZpbHRlcj4KPC9kZWZzPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj4KPHJlY3QgeD0iMTkiIHk9IjYiIHdpZHRoPSI4MiIgaGVpZ2h0PSI4MCIgcng9IjE1IiBmaWxsPSJ1cmwoI3RnKSIvPgo8cmVjdCB4PSIxOS42IiB5PSI2LjYiIHdpZHRoPSI4MC44IiBoZWlnaHQ9Ijc4LjgiIHJ4PSIxNC40IiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmYwYmQiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CjwvZz4KPHBhdGggZD0iTTM3LjUgMjFIODAuNVYzNEg2NS41VjY5SDUyLjVWMzRIMzcuNVoiIGZpbGw9IiMxZDIwMjUiIGZpbHRlcj0idXJsKCNpbikiLz4KPC9zdmc+Cg==';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.35', '17.12.2026', ['Neuer Tag wird automatisch erkannt: bleibt Toki über Nacht offen, springt Feierabend auf heute mit leerem Beginn/Ende']],
     ['2.34', '15.12.2026', ['Zeitkonto zählt im laufenden Monat über 35 h weiter (Warnung im Reiter Mehrarbeit); gekürzt wird nur nach einem abgeschlossenen Monat']],
     ['2.33', '14.12.2026', ['PC: Nachtrag-Feld im Reiter Mehrarbeit kompakt']],
     ['2.32', '14.12.2026', ['„Urlaub in…“ zählt ab morgen', 'Ø Mehrarbeit pro Tag: heute zählt nicht mehr mit, sobald eine Zeit eingetragen ist', 'PC-Ansicht neu: klares Raster, Kalender bleibt stehen, nichts läuft mehr über den Rand']],
@@ -3740,7 +3741,7 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
     try { localStorage.setItem(demo ? DEMO_KEY : KEY, JSON.stringify(st)); storageOk = true; } catch { storageOk = false; }
   }
   function save() {
-    st.pref = { ...st.pref, start: ui.start, bz: ui.bz, mi: ui.mi };
+    st.pref = { ...st.pref, start: ui.start || st.pref.start, bz: ui.bz, mi: ui.mi };
     st.meta = { ...(st.meta || {}), updated: Date.now() };
     persist();
     schedulePush();
@@ -3858,8 +3859,8 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
       <p class="hint">Auf dem anderen Gerät: Code bei „Verbinden“ eingeben oder den Link aus der Mail öffnen. <b>Code nicht weitergeben</b> – wer ihn kennt, sieht deine Daten.</p>
       <div class="grid2 mt"><button class="btn soft" data-act="syncNow">Jetzt synchronisieren</button><button class="btn ghost" data-act="syncOff">Sync ausschalten</button></div>`;
   }
-  const today = C.todayIso();
-  const curY = Number(today.slice(0, 4));
+  let today = C.todayIso();
+  let curY = Number(today.slice(0, 4));
   const ui = {
     tab: 'feierabend', date: today, start: st.pref.start || '07:00', end: '', bz: st.pref.bz !== false, mi: st.pref.mi !== false, half: false,
     view: 'woche', kmonth: C.ym(today), cal: C.ym(today), sel: null, vyear: curY,
@@ -5795,7 +5796,22 @@ ${d.abwesend.length ? `<h2>Urlaub & Abwesenheit</h2><table>${d.abwesend.map((a) 
       el.querySelector('#ofNo').addEventListener('click', () => { closeSheet(); setTimeout(() => sheet(`<h3>Kein Problem 👍</h3><p class="small">Du findest <b>Erste Schritte</b>, den <b>Walkthrough</b> und die Anleitung „Als App speichern“ jederzeit unter <b>Einstellungen → Erste Schritte & Hilfe</b>.</p><button class="btn mt" data-act="close">Alles klar</button>`), 80); });
     }), 2500);
   })();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncNow(false); checkUpdate(); } });
+  // Tageswechsel: bleibt Toki über Nacht offen (PC an, Tab offen), auf den neuen Tag springen
+  function tagWechsel() {
+    const neu = C.todayIso();
+    if (neu === today) return;
+    const alt = today, altM = C.ym(alt), altY = curY;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && document.visibilityState === 'visible') return; // nicht mitten in einer Eingabe – beim nächsten Check
+    today = neu; curY = Number(neu.slice(0, 4));
+    for (const k of ['kmonth', 'nmonth', 'cal']) if (ui[k] === altM) ui[k] = C.ym(neu);
+    for (const k of ['vyear', 'year', 'setYear']) if (ui[k] === altY) ui[k] = curY;
+    if (ui.date === alt) { loadDate(neu); if (!st.entries[neu]) { ui.start = ''; ui.end = ''; } } // Beginn/Ende frei für den neuen Tag
+    recompute(); render(false);
+  }
+  setInterval(tagWechsel, 60000);
+  window.addEventListener('focus', tagWechsel);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tagWechsel(); syncNow(false); checkUpdate(); } });
 })();
 </script>
 </body>
