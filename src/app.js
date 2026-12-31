@@ -6,6 +6,7 @@
   const LOGO = '__LOGO__';
   /** Release Notes – neueste zuerst: [Version, Datum, Themen] */
   const RELEASES = [
+    ['2.36', '31.12.2026', ['Startbildschirm: das Logo gleitet nach dem Laden an seinen Platz oben links, mit kurzem Klang (abschaltbar unter Design)']],
     ['2.35', '17.12.2026', ['Neuer Tag wird automatisch erkannt: bleibt Toki über Nacht offen, springt Feierabend auf heute mit leerem Beginn/Ende']],
     ['2.34', '15.12.2026', ['Zeitkonto zählt im laufenden Monat über 35 h weiter (Warnung im Reiter Mehrarbeit); gekürzt wird nur nach einem abgeschlossenen Monat']],
     ['2.33', '14.12.2026', ['PC: Nachtrag-Feld im Reiter Mehrarbeit kompakt']],
@@ -1664,6 +1665,7 @@
     ${(() => { const thBtn = ([id, l, bg]) => `<button class="th" aria-pressed="${curTheme() === id}" data-act="theme" data-id="${id}"><div class="pv" style="background:${bg}">${FX.preview(id)}</div><div class="nm">${l}${s.theme === id ? ' <span class="xs">★</span>' : ui.tryTheme === id ? ' <span class="xs">(Probe)</span>' : ''}</div></button>`; const ct = curTheme(); const byId = Object.fromEntries(THEMES.map((t) => [t[0], t]));
       const folder = ([key, title, ids]) => { const has = ids.includes(ct); const open = ui['thg_' + key] ?? has; return `<details class="fold festfold thg" ${open ? 'open' : ''} data-fold="thg_${key}"><summary><span>${title} <span class="xs muted">(${ids.length})</span>${has ? ' <span class="xs thg-on">● aktiv</span>' : ''}</span>${I.chev}</summary><div class="body"><div class="themes">${ids.filter((id) => byId[id]).map((id) => thBtn(byId[id])).join('')}</div></div></details>`; };
       return sec('design', 'Design', `<p class="xs muted" style="margin:0 0 4px">Aktuell: <b>${esc(themeName(ct))}</b></p>${THEME_GROUPS.map(folder).join('')}
+      <div class="mt">${sw('Ton beim Start', 'startTon', s.startTon !== false, 'Kurzer Klang, wenn das Logo nach dem Laden nach oben gleitet – nur wo Browser/Handy Ton beim Öffnen erlauben.')}</div>
       <div class="mt">${sw('Kontenleiste automatisch wechseln', 'ampelWechsel', s.ampelWechsel !== false, 'Feierabend: Zeitkonto · MEA · Resturlaub → Urlaub gepl. · Urlaub in… · T-Zug. Aus = nur per Wischen.')}
       ${s.ampelWechsel !== false ? `<div class="switch"><span>Wechselintervall</span><div class="seg" style="width:auto">${[3, 5].map((v) => `<button data-act="ampSek" data-v="${v}" aria-pressed="${(Number(s.ampelSek) === 5 ? 5 : 3) === v}">${v} s</button>`).join('')}</div></div>` : ''}</div>`); })()}
     ${sec('arbeit', 'Arbeitszeit & Feiertage', `<div class="grid2"><div><label class="label">Wochenstunden</label><input class="field" data-set="arbeit.wochenstunden" value="${esc(deNum(s.arbeit.wochenstunden))}" inputmode="decimal"><div class="hint" id="tsoll">= ${D1(C.tagessoll(s))} Std./Tag</div></div><div></div>${fld('Brotzeit (min)', 'arbeit.brotzeit', s.arbeit.brotzeit, 'inputmode="numeric"')}${fld('Mittag (min)', 'arbeit.mittag', s.arbeit.mittag, 'inputmode="numeric"')}</div>

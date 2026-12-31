@@ -100,6 +100,7 @@ const Core = (() => {
   // ---------- Einstellungen ----------
   const defaults = () => ({
     theme: 'dark',
+    startTon: true, // kurzer Klang, wenn das Startlogo nach oben gleitet
     ampelWechsel: true, // Kontenleiste auf Feierabend wechselt automatisch
     ampelSek: 3, // Wechselintervall 3 oder 5 s
     arbeit: { wochenstunden: 35, brotzeit: 15, mittag: 30, land: 'BY', mariae: true, halb24: false, halb31: false },
